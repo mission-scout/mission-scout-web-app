@@ -1,0 +1,8 @@
+{
+  "layers": {
+    "unit": { "match": ["test/unit/"], "floorPct": 50 },
+    "integration": { "match": ["test/integration/"], "capPct": 40 },
+    "e2e": { "match": ["test/e2e/", "e2e/"], "capPct": 25 }
+  },
+  "maxUnclassifiedPct": 0
+}
