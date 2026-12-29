@@ -1,0 +1,60 @@
+name: CI
+
+# Blocking quality gate on every PR and every push to main (Week 5 QA). Steps run
+# fast-to-slow so the cheapest failure stops the build first. For these to block
+# merges, make the "ci" check Required in the repo's branch-protection ruleset for
+# main (see README "CI / branch protection").
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (zero warnings)
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Architecture gate
+        run: npm run check:architecture
+
+      - name: Unit tests + coverage (strict 100%)
+        run: npm run test:coverage
+
+      - name: Test-pyramid shape gate
+        run: node scripts/check-test-shape.mjs
+
+      - name: BDD gates (gherkin valid, tags, datastore, coverage)
+        run: npm run check:bdd
+
+      - name: BDD suite runs strict + execution reconciled
+        run: npm run test:bdd:verify
+
+      - name: Mutation gate (every check discriminates)
+        run: npm run check:gates
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end (Playwright)
+        run: npm run test:e2e

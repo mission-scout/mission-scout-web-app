@@ -1,0 +1,60 @@
+{
+  "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
+  "total": 3,
+  "byDomain": {
+    "health": 3
+  },
+  "bySeverity": {
+    "high": 2,
+    "low": 1
+  },
+  "byCategory": {
+    "error": 1,
+    "happy": 1,
+    "empty-overflow": 1
+  },
+  "scenarios": [
+    {
+      "domain": "health",
+      "feature": "System health summary",
+      "featureFile": "features/health/health.feature",
+      "scenario": "A dependency that is down reports degraded",
+      "audiences": [
+        "internal"
+      ],
+      "usecase": "health-summary",
+      "category": "error",
+      "quality": "reliability",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "health",
+      "feature": "System health summary",
+      "featureFile": "features/health/health.feature",
+      "scenario": "All dependencies up reports ok",
+      "audiences": [
+        "internal"
+      ],
+      "usecase": "health-summary",
+      "category": "happy",
+      "quality": "reliability",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "health",
+      "feature": "System health summary",
+      "featureFile": "features/health/health.feature",
+      "scenario": "No dependency checks reports ok",
+      "audiences": [
+        "internal"
+      ],
+      "usecase": "health-summary",
+      "category": "empty-overflow",
+      "quality": "reliability",
+      "severity": "low",
+      "status": "covered"
+    }
+  ]
+}
