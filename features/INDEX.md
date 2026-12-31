@@ -2,10 +2,33 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**3** scenario(s) total.
+**26** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| auth | Sign in securely and reach only what the role permits | A cross-site state-changing request is refused | user | auth-csrf | negative | security | critical | covered |
+| auth | Sign in securely and reach only what the role permits | A Google identity with an unverified email is refused | user | auth-google | negative | security | critical | covered |
+| auth | Sign in securely and reach only what the role permits | A local destination is kept after sign-in | user | auth-redirect | happy | security | medium | covered |
+| auth | Sign in securely and reach only what the role permits | A lookalike origin is rejected by exact comparison | user | auth-csrf | boundary | security | medium | covered |
+| auth | Sign in securely and reach only what the role permits | A member is denied a membership-management action | member | auth-rbac | permission | security | critical | covered |
+| auth | Sign in securely and reach only what the role permits | A member may perform a general action | member | auth-rbac | happy | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A protocol-relative destination is rejected | user | auth-redirect | boundary | security | medium | covered |
+| auth | Sign in securely and reach only what the role permits | A request with no Fetch-Metadata and no trustworthy origin fails closed | user | auth-csrf | adverse | security | critical | covered |
+| auth | Sign in securely and reach only what the role permits | A safe method needs no forgery proof | user | auth-csrf | boundary | security | low | covered |
+| auth | Sign in securely and reach only what the role permits | A same-origin state-changing request is allowed | user | auth-csrf | happy | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A session idle past the limit is denied and needs a fresh sign-in | user | auth-session | timeout | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A session past the absolute cap is denied even when recently active | user | auth-session | timeout | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A session within both limits stays valid | user | auth-session | happy | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A tampered session clock is rejected, not trusted | user | auth-session | negative | security | critical | covered |
+| auth | Sign in securely and reach only what the role permits | A token from an unexpected issuer is refused as a mix-up defence | user | auth-google | adverse | security | critical | covered |
+| auth | Sign in securely and reach only what the role permits | A token minted for another audience is refused | user | auth-google | boundary | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A verified email matching a pending invitation activates membership | user | auth-invite | happy | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A verified email matching no invitation gets no access | user | auth-invite | negative | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A verified Google identity is accepted and linked by issuer and subject | user | auth-google | happy | security | critical | covered |
+| auth | Sign in securely and reach only what the role permits | An admin may manage membership | admin | auth-rbac | happy | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | An already-redeemed invitation cannot be reused | user | auth-invite | adverse | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | An expired token is refused | user | auth-google | timeout | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | An external destination is replaced with the app root | user | auth-redirect | negative | security | high | covered |
 | health | System health summary | A dependency that is down reports degraded | internal | health-summary | error | reliability | high | covered |
 | health | System health summary | All dependencies up reports ok | internal | health-summary | happy | reliability | high | covered |
 | health | System health summary | No dependency checks reports ok | internal | health-summary | empty-overflow | reliability | low | covered |

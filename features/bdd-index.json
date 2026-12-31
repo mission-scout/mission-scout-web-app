@@ -1,19 +1,349 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 3,
+  "total": 26,
   "byDomain": {
+    "auth": 23,
     "health": 3
   },
   "bySeverity": {
-    "high": 2,
-    "low": 1
+    "critical": 7,
+    "medium": 3,
+    "high": 14,
+    "low": 2
   },
   "byCategory": {
+    "negative": 5,
+    "happy": 8,
+    "boundary": 4,
+    "permission": 1,
+    "adverse": 3,
+    "timeout": 3,
     "error": 1,
-    "happy": 1,
     "empty-overflow": 1
   },
   "scenarios": [
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A cross-site state-changing request is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-csrf",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A Google identity with an unverified email is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-google",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A local destination is kept after sign-in",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-redirect",
+      "category": "happy",
+      "quality": "security",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A lookalike origin is rejected by exact comparison",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-csrf",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A member is denied a membership-management action",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "auth-rbac",
+      "category": "permission",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A member may perform a general action",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "auth-rbac",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A protocol-relative destination is rejected",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-redirect",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A request with no Fetch-Metadata and no trustworthy origin fails closed",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-csrf",
+      "category": "adverse",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A safe method needs no forgery proof",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-csrf",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "low",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A same-origin state-changing request is allowed",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-csrf",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A session idle past the limit is denied and needs a fresh sign-in",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-session",
+      "category": "timeout",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A session past the absolute cap is denied even when recently active",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-session",
+      "category": "timeout",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A session within both limits stays valid",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-session",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A tampered session clock is rejected, not trusted",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-session",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A token from an unexpected issuer is refused as a mix-up defence",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-google",
+      "category": "adverse",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A token minted for another audience is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-google",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A verified email matching a pending invitation activates membership",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-invite",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A verified email matching no invitation gets no access",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-invite",
+      "category": "negative",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A verified Google identity is accepted and linked by issuer and subject",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-google",
+      "category": "happy",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "An admin may manage membership",
+      "audiences": [
+        "admin"
+      ],
+      "usecase": "auth-rbac",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "An already-redeemed invitation cannot be reused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-invite",
+      "category": "adverse",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "An expired token is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-google",
+      "category": "timeout",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "An external destination is replaced with the app root",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-redirect",
+      "category": "negative",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
     {
       "domain": "health",
       "feature": "System health summary",
