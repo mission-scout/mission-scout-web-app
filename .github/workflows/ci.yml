@@ -50,6 +50,9 @@ jobs:
       - name: OWASP code lints (jwt alg:none, insecure cookies)
         run: npm run check:owasp
 
+      - name: ADR well-formedness gate
+        run: npm run check:adr
+
       - name: Mutation gate (every check discriminates)
         run: npm run check:gates
 

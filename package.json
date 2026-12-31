@@ -19,6 +19,7 @@
     "check:bdd": "node scripts/check-gherkin-valid.mjs && node scripts/check-bdd-tags.mjs && node scripts/gen-bdd-index.mjs --check && node scripts/check-bdd-coverage.mjs",
     "check:shape": "node scripts/check-test-shape.mjs",
     "check:owasp": "node scripts/check-owasp-lints.mjs src",
+    "check:adr": "node scripts/check-adr.mjs docs/adr",
     "check:gates": "node scripts/verify-check-discrimination.mjs"
   },
   "dependencies": {
