@@ -20,11 +20,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
       },
       setAll(cookiesToSet) {
         for (const { name, value } of cookiesToSet) {
-          request.cookies.set(name, value);
+          request.cookies.set(name, value); // owasp-lint:ignore=cookie-insecure request-jar write, not a Set-Cookie response header
         }
         response = NextResponse.next({ request });
         for (const { name, value, options } of cookiesToSet) {
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, options); // owasp-lint:ignore=cookie-insecure flags via SESSION_COOKIE_OPTIONS (session-cookie.ts)
         }
       },
     },

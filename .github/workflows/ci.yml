@@ -47,6 +47,9 @@ jobs:
       - name: BDD suite runs strict + execution reconciled
         run: npm run test:bdd:verify
 
+      - name: OWASP code lints (jwt alg:none, insecure cookies)
+        run: npm run check:owasp
+
       - name: Mutation gate (every check discriminates)
         run: npm run check:gates
 
