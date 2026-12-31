@@ -58,3 +58,12 @@ jobs:
 
       - name: End-to-end (Playwright)
         run: npm run test:e2e
+        # Public (browser-safe) placeholders so the app boots: the server-side
+        # Supabase env reader fails closed when these are absent, and the proxy
+        # runs on every request. These are NEXT_PUBLIC_* values, not secrets; the
+        # e2e smoke never authenticates (getUser with no cookies returns
+        # session-missing locally, no network). A real Supabase test project would
+        # be wired as repo variables when live sign-in e2e is added.
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-e2e
