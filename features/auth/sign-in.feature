@@ -159,3 +159,34 @@ Feature: Sign in securely and reach only what the role permits
     Given a requested destination "//evil.example"
     When the destination is made safe
     Then the destination is "/"
+
+  # --- Brokered identity verification (ADR-0005, Supabase-brokered Google) -----
+  # Supabase, as the OIDC relying party, verifies the ID token's signature,
+  # audience, issuer, and expiry during the code exchange and does not re-expose
+  # the raw aud/exp. Our application policy re-checks the fields Supabase exposes:
+  # the issuer we expect, a provider-verified email, and linking by issuer+subject.
+
+  @audience:user @usecase:auth-brokered @category:happy @severity:critical @adr:0005 @owasp:OAuth2
+  Scenario: A Supabase-brokered verified identity is accepted and linked by issuer and subject
+    Given a brokered Google identity Supabase has verified
+    When the brokered identity is verified
+    Then the brokered identity is accepted
+    And the brokered identity is linked by issuer and subject
+
+  @audience:user @usecase:auth-brokered @category:negative @severity:critical @adr:0005 @owasp:Email_Validation_and_Verification
+  Scenario: A brokered identity whose email is not provider-verified is refused
+    Given a brokered Google identity whose email is not provider-verified
+    When the brokered identity is verified
+    Then the brokered identity is refused as "email-unverified"
+
+  @audience:user @usecase:auth-brokered @category:adverse @severity:critical @adr:0005 @owasp:OAuth2
+  Scenario: A brokered identity from an unexpected issuer is refused as a mix-up defence
+    Given a brokered identity from an unexpected issuer
+    When the brokered identity is verified
+    Then the brokered identity is refused as "issuer-mismatch"
+
+  @audience:user @usecase:auth-brokered @category:boundary @severity:high @adr:0005 @owasp:OAuth2
+  Scenario: A brokered identity missing its subject fails closed
+    Given a brokered Google identity with no subject
+    When the brokered identity is verified
+    Then the brokered identity is refused as "malformed"

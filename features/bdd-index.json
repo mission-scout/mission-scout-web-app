@@ -1,27 +1,69 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 26,
+  "total": 30,
   "byDomain": {
-    "auth": 23,
+    "auth": 27,
     "health": 3
   },
   "bySeverity": {
-    "critical": 7,
+    "critical": 10,
+    "high": 15,
     "medium": 3,
-    "high": 14,
     "low": 2
   },
   "byCategory": {
-    "negative": 5,
-    "happy": 8,
-    "boundary": 4,
+    "adverse": 4,
+    "boundary": 5,
+    "negative": 6,
+    "happy": 9,
     "permission": 1,
-    "adverse": 3,
     "timeout": 3,
     "error": 1,
     "empty-overflow": 1
   },
   "scenarios": [
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A brokered identity from an unexpected issuer is refused as a mix-up defence",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-brokered",
+      "category": "adverse",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A brokered identity missing its subject fails closed",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-brokered",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A brokered identity whose email is not provider-verified is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-brokered",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
     {
       "domain": "auth",
       "feature": "Sign in securely and reach only what the role permits",
@@ -202,6 +244,20 @@
       "category": "happy",
       "quality": "security",
       "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "auth",
+      "feature": "Sign in securely and reach only what the role permits",
+      "featureFile": "features/auth/sign-in.feature",
+      "scenario": "A Supabase-brokered verified identity is accepted and linked by issuer and subject",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "auth-brokered",
+      "category": "happy",
+      "quality": "security",
+      "severity": "critical",
       "status": "covered"
     },
     {

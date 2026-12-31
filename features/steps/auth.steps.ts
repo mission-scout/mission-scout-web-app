@@ -29,6 +29,12 @@ import {
   type InvitationRejection,
 } from "@/domain/auth/invitation";
 import { safeRedirectPath } from "@/domain/auth/redirect";
+import {
+  verifyBrokeredIdentity,
+  GOOGLE_ISSUER,
+  type BrokeredRejection,
+} from "@/application/auth/identity-policy";
+import type { BrokeredIdentity } from "@/application/auth/gateway";
 
 // Fixed references so scenarios are deterministic.
 const NOW = 1_700_000_000_000; // epoch ms
@@ -71,6 +77,9 @@ class AuthWorld {
 
   destination: string | null = null;
   safeDestination: string | null = null;
+
+  brokered: BrokeredIdentity | null = null;
+  brokeredResult: Result<FederatedIdentity, BrokeredRejection> | null = null;
 }
 setWorldConstructor(AuthWorld);
 
@@ -289,3 +298,70 @@ When("the destination is made safe", function (this: AuthWorld) {
 Then("the destination is {string}", function (this: AuthWorld, expected: string) {
   assert.equal(this.safeDestination, expected);
 });
+
+// --- Brokered identity (application policy, ADR-0005) -----------------------
+
+function brokeredIdentity(
+  overrides: Partial<BrokeredIdentity> = {},
+): BrokeredIdentity {
+  return {
+    issuer: GOOGLE_ISSUER,
+    subject: "google-subject-123",
+    email: "person@example.org",
+    emailVerified: true,
+    ...overrides,
+  };
+}
+
+Given("a brokered Google identity Supabase has verified", function (this: AuthWorld) {
+  this.brokered = brokeredIdentity();
+});
+
+Given(
+  "a brokered Google identity whose email is not provider-verified",
+  function (this: AuthWorld) {
+    this.brokered = brokeredIdentity({ emailVerified: false });
+  },
+);
+
+Given("a brokered identity from an unexpected issuer", function (this: AuthWorld) {
+  this.brokered = brokeredIdentity({ issuer: "https://accounts.evil.example" });
+});
+
+Given("a brokered Google identity with no subject", function (this: AuthWorld) {
+  this.brokered = brokeredIdentity({ subject: "" });
+});
+
+When("the brokered identity is verified", function (this: AuthWorld) {
+  assert.ok(this.brokered, "no brokered identity set");
+  this.brokeredResult = verifyBrokeredIdentity(this.brokered, GOOGLE_ISSUER);
+});
+
+Then("the brokered identity is accepted", function (this: AuthWorld) {
+  assert.ok(
+    this.brokeredResult && isOk(this.brokeredResult),
+    "expected the brokered identity to be accepted",
+  );
+});
+
+Then(
+  "the brokered identity is linked by issuer and subject",
+  function (this: AuthWorld) {
+    assert.ok(this.brokeredResult && isOk(this.brokeredResult));
+    assert.equal(
+      this.brokeredResult.value.key,
+      `${GOOGLE_ISSUER}|google-subject-123`,
+    );
+  },
+);
+
+Then(
+  "the brokered identity is refused as {string}",
+  function (this: AuthWorld, reason: string) {
+    assert.ok(
+      this.brokeredResult && isErr(this.brokeredResult),
+      "expected the brokered identity to be refused",
+    );
+    assert.equal(this.brokeredResult.error, reason);
+  },
+);

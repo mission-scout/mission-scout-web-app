@@ -2,10 +2,13 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**26** scenario(s) total.
+**30** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| auth | Sign in securely and reach only what the role permits | A brokered identity from an unexpected issuer is refused as a mix-up defence | user | auth-brokered | adverse | security | critical | covered |
+| auth | Sign in securely and reach only what the role permits | A brokered identity missing its subject fails closed | user | auth-brokered | boundary | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A brokered identity whose email is not provider-verified is refused | user | auth-brokered | negative | security | critical | covered |
 | auth | Sign in securely and reach only what the role permits | A cross-site state-changing request is refused | user | auth-csrf | negative | security | critical | covered |
 | auth | Sign in securely and reach only what the role permits | A Google identity with an unverified email is refused | user | auth-google | negative | security | critical | covered |
 | auth | Sign in securely and reach only what the role permits | A local destination is kept after sign-in | user | auth-redirect | happy | security | medium | covered |
@@ -19,6 +22,7 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | auth | Sign in securely and reach only what the role permits | A session idle past the limit is denied and needs a fresh sign-in | user | auth-session | timeout | security | high | covered |
 | auth | Sign in securely and reach only what the role permits | A session past the absolute cap is denied even when recently active | user | auth-session | timeout | security | high | covered |
 | auth | Sign in securely and reach only what the role permits | A session within both limits stays valid | user | auth-session | happy | security | high | covered |
+| auth | Sign in securely and reach only what the role permits | A Supabase-brokered verified identity is accepted and linked by issuer and subject | user | auth-brokered | happy | security | critical | covered |
 | auth | Sign in securely and reach only what the role permits | A tampered session clock is rejected, not trusted | user | auth-session | negative | security | critical | covered |
 | auth | Sign in securely and reach only what the role permits | A token from an unexpected issuer is refused as a mix-up defence | user | auth-google | adverse | security | critical | covered |
 | auth | Sign in securely and reach only what the role permits | A token minted for another audience is refused | user | auth-google | boundary | security | high | covered |
