@@ -34,15 +34,21 @@ describe("authorize", () => {
   it.each(MEMBERSHIP_MANAGEMENT_CAPABILITIES)(
     "allows an admin the membership-management capability %s",
     (cap) => {
-      expect(authorize("admin", cap).ok).toBe(true);
+      const r = authorize("admin", cap);
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(r.value).toBe("allowed");
     },
   );
 
   it("allows a member every non-membership capability", () => {
-    expect(authorize("member", "view-leads").ok).toBe(true);
+    const r = authorize("member", "view-leads");
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toBe("allowed");
   });
 
   it("allows an admin every non-membership capability too", () => {
-    expect(authorize("admin", "run-scan").ok).toBe(true);
+    const r = authorize("admin", "run-scan");
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toBe("allowed");
   });
 });

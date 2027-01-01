@@ -17,6 +17,16 @@ describe("evaluateSession", () => {
     if (r.ok) expect(r.value).toBe(clock);
   });
 
+  it("accepts a just-issued session at the boundary (issuedAt === lastActiveAt === now)", () => {
+    // Exercises the exact-equality edges of the fail-closed guard: lastActiveAt is
+    // not BEFORE issuedAt and now is not BEFORE issuedAt when all three are equal,
+    // so a freshly issued session with zero elapsed time is valid, not malformed.
+    const clock: SessionClock = { issuedAt: NOW, lastActiveAt: NOW };
+    const r = evaluateSession(clock, NOW);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toBe(clock);
+  });
+
   it("rejects as idle once past the idle limit (exactly at the boundary)", () => {
     const issuedAt = NOW - 90 * MIN;
     const clock: SessionClock = { issuedAt, lastActiveAt: NOW - IDLE_LIMIT_MS };

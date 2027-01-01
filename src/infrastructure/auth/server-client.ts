@@ -23,7 +23,7 @@ export async function createSupabaseServerClient() {
       setAll(cookiesToSet) {
         try {
           for (const { name, value, options } of cookiesToSet) {
-            cookieStore.set(name, value, options);
+            cookieStore.set(name, value, options); // owasp-lint:ignore=cookie-insecure flags via cookieOptions: SESSION_COOKIE_OPTIONS (line 18), pinned by session-cookie.test.ts
           }
         } catch {
           // Recover: setAll was called from a Server Component, where the cookie

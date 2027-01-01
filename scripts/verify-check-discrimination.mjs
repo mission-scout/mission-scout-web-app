@@ -30,6 +30,10 @@ const REGISTRY = [
   { check: "scripts/check-bdd-coverage.mjs", test: "test/unit/check-bdd-gates.test.ts" },
   { check: "scripts/check-bdd-executed.mjs", test: "test/unit/check-bdd-executed.test.ts" },
   { check: "scripts/check-test-shape.mjs", test: "test/unit/check-test-shape.test.ts" },
+  { check: "scripts/check-owasp-lints.mjs", test: "test/unit/check-owasp-lints.test.ts" },
+  { check: "scripts/check-security-coverage.mjs", test: "test/unit/check-security-coverage.test.ts" },
+  { check: "scripts/check-auth-provider.mjs", test: "test/unit/check-auth-provider.test.ts" },
+  { check: "scripts/check-adr.mjs", test: "test/unit/check-adr.test.ts" },
 ];
 
 const NOOP = "#!/usr/bin/env node\n// temporary no-op (verify-check-discrimination)\nprocess.exit(0);\n";

@@ -47,14 +47,29 @@ jobs:
       - name: BDD suite runs strict + execution reconciled
         run: npm run test:bdd:verify
 
+      - name: OWASP code lints (jwt alg:none, insecure cookies)
+        run: npm run check:owasp
+
+      - name: OWASP security-coverage gate (every surface has an @security scenario)
+        run: npm run check:security-coverage
+
+      - name: Auth-provider drift gate (Google-only, ADR-0004)
+        run: npm run check:auth-provider
+
+      - name: ADR well-formedness gate
+        run: npm run check:adr
+
       - name: Mutation gate (every check discriminates)
         run: npm run check:gates
+
+      - name: Mutation testing — auth modules (Stryker)
+        run: npm run test:mutation
 
       - name: Build
         run: npm run build
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: End-to-end (Playwright)
         run: npm run test:e2e

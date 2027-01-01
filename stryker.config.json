@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Mutation testing on the critical auth modules (comprehensive-test-strategy; the Strict coverage choice). Proves the 100% line/branch coverage on these modules actually KILLS faults, not just executes them. See ADR-0008.",
+  "packageManager": "npm",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.mutation.config.mts" },
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    "src/domain/auth/*.ts",
+    "src/application/auth/identity-policy.ts",
+    "src/application/auth/service.ts",
+    "!src/**/*.d.ts",
+    "!src/**/index.ts"
+  ],
+  "reporters": ["clear-text", "progress"],
+  "tempDirName": ".stryker-tmp",
+  "_thresholds_note": "Achieved 97.26%; the 6 survivors are proven-equivalent mutants from deliberate defence-in-depth redundancy (csrf.ts:55 null-origin guard is subsumed by the exact origin===targetOrigin check on :56; session.ts:49 future-issued guard is subsumed by the future-activity guard on :50). Break is set below that, so a real test-strength regression fails while the known equivalents do not. See ADR-0008.",
+  "thresholds": { "high": 100, "low": 95, "break": 95 }
+}

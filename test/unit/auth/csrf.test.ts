@@ -27,11 +27,13 @@ describe("evaluateCsrf", () => {
   it("allows a safe method with no origin evidence (it changes no state)", () => {
     const r = evaluateCsrf(req({ method: "GET", secFetchSite: "cross-site" }));
     expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toBe("same-origin");
   });
 
   it("allows an unsafe request when Sec-Fetch-Site is same-origin", () => {
     const r = evaluateCsrf(req({ secFetchSite: "same-origin" }));
     expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toBe("same-origin");
   });
 
   it.each(["cross-site", "same-site", "none"])(
@@ -46,6 +48,7 @@ describe("evaluateCsrf", () => {
   it("falls back to an exact Origin match when Sec-Fetch-Site is absent", () => {
     const r = evaluateCsrf(req({ secFetchSite: null, origin: TARGET }));
     expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toBe("same-origin");
   });
 
   it("refuses a lookalike origin via exact comparison", () => {

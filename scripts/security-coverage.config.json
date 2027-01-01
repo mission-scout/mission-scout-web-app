@@ -1,0 +1,17 @@
+{
+  "_comment": "Maps a security-relevant code surface to the @owasp:<sheet> tag a covering @security scenario must carry (check-security-coverage.mjs). Adapted from owasp-secure-coding-bdd/assets/security-coverage.config.json; requireTags use this repo's @owasp:<CheatSheet_File_Name> tag convention (matching features/auth/sign-in.feature). A surface triggers when a scanned file's content matches any contentMatch (case-insensitive). Tune contentMatch and add rules per stack.",
+  "rules": [
+    { "surface": "session-cookie", "contentMatch": ["set-?cookie", "\\.cookie\\s*\\(", "cookies\\.set", "express-session", "httpOnly", "sameSite"], "requireTags": ["@owasp:Session_Management"], "sheets": ["Session_Management", "Cookie_Theft_Mitigation"] },
+    { "surface": "csrf", "contentMatch": ["csrf", "sec-?fetch-?site", "evaluateCsrf", "isStateChanging"], "requireTags": ["@owasp:Cross-Site_Request_Forgery_Prevention"], "sheets": ["Cross-Site_Request_Forgery_Prevention"] },
+    { "surface": "authorization", "contentMatch": ["\\bauthorize\\b", "\\brole\\b\\s*[:=]", "isMembershipManagement", "forbidden"], "requireTags": ["@owasp:Authorization"], "sheets": ["Authorization"] },
+    { "surface": "oauth-oidc", "contentMatch": ["signInWithOAuth", "exchangeCodeForSession", "id_token", "\\bissuer\\b", "\\bOIDC\\b"], "requireTags": ["@owasp:OAuth2"], "sheets": ["OAuth2"] },
+    { "surface": "open-redirect", "contentMatch": ["safeRedirect", "redirectTo", "returnTo", "\\bnext\\b\\s*[:=].*(param|query|search)"], "requireTags": ["@owasp:Unvalidated_Redirects_and_Forwards"], "sheets": ["Unvalidated_Redirects_and_Forwards"] },
+    { "surface": "sql-injection", "contentMatch": ["\\bSELECT\\b[\\s\\S]{0,120}\\bFROM\\b", "\\b(INSERT\\s+INTO|UPDATE\\s+\\w+\\s+SET|DELETE\\s+FROM)\\b", "\\.(query|execute|raw)\\s*\\(", "createQueryBuilder"], "requireTags": ["@owasp:SQL_Injection_Prevention"], "sheets": ["SQL_Injection_Prevention", "Query_Parameterization"] },
+    { "surface": "xss", "contentMatch": ["dangerouslySetInnerHTML", "innerHTML", "document\\.write\\s*\\(", "\\.insertAdjacentHTML\\s*\\("], "requireTags": ["@owasp:Cross_Site_Scripting_Prevention"], "sheets": ["Cross_Site_Scripting_Prevention", "DOM_based_XSS_Prevention"] },
+    { "surface": "jwt", "contentMatch": ["jsonwebtoken", "jwt\\.(sign|verify|decode)", "\\bHS256\\b", "\\bRS256\\b"], "requireTags": ["@owasp:JSON_Web_Token"], "sheets": ["JSON_Web_Token"] },
+    { "surface": "ssrf", "contentMatch": ["\\bfetch\\s*\\(\\s*(req|request|user|input|url)", "axios\\.(get|post|request)\\s*\\(", "http\\.request\\s*\\("], "requireTags": ["@owasp:Server_Side_Request_Forgery_Prevention"], "sheets": ["Server_Side_Request_Forgery_Prevention"] },
+    { "surface": "file-upload", "contentMatch": ["\\bmulter\\b", "multipart/form-data", "formidable", "busboy"], "requireTags": ["@owasp:File_Upload"], "sheets": ["File_Upload"] },
+    { "surface": "command-injection", "contentMatch": ["child_process", "\\bexec(Sync)?\\s*\\(", "\\bspawn(Sync)?\\s*\\("], "requireTags": ["@owasp:OS_Command_Injection_Defense"], "sheets": ["OS_Command_Injection_Defense"] },
+    { "surface": "deserialization", "contentMatch": ["yaml\\.load\\b(?!er)", "\\bunserialize\\s*\\(", "node-serialize"], "requireTags": ["@owasp:Deserialization"], "sheets": ["Deserialization"] }
+  ]
+}
