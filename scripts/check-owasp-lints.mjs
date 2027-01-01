@@ -14,7 +14,8 @@
  *                       "Refuse unsecured tokens … rejects `alg` set to `none`").
  *   cookie-insecure - a cookie set without HttpOnly + Secure + SameSite all present in the call /
  *                       header (references/cheatsheets/Session_Management.md: use `HttpOnly`, `Secure`,
- *                       and `SameSite`). Checks `.cookie(...)` / `setCookie(...)` / `setHeader(...Set-Cookie...)`
+ *                       and `SameSite`). Checks `.cookie(...)` / `setCookie(...)` / any `<…cookie…>.set(...)`
+ *                       store call (e.g. `cookieStore.set(...)`, Next App Router) / `setHeader(...Set-Cookie...)`
  *                       call spans and raw `Set-Cookie:` header string literals.
  *
  * SSRF is deliberately NOT a text lint here: the skill's own structural control is a network egress
@@ -106,7 +107,9 @@ function parenSpanEnd(text, openIdx) {
 }
 
 const JWT_ALG_NONE = /\b(alg|algorithm|algorithms)\b["'`]?\s*[:=]\s*(\[[^\]]*["'`]none["'`][^\]]*\]|["'`]none["'`])/ig;
-const COOKIE_CALL = /\.(cookie|setCookie|cookies\.set)\s*\(|setHeader\s*\(\s*["'`]set-cookie/ig;
+// `\b\w*cookie\w*\.set\s*\(` catches any cookie-store sink (cookies.set, cookieStore.set,
+// cookieJar.set, …), not only the literal `cookies.set`, so a differently-named store is covered.
+const COOKIE_CALL = /\.(cookie|setCookie)\s*\(|\b\w*cookie\w*\.set\s*\(|setHeader\s*\(\s*["'`]set-cookie/ig;
 const SETCOOKIE_STR = /["'`]\s*set-cookie\s*:[^"'`]*["'`]/ig;
 
 function findingsFor(blanked) {
@@ -120,11 +123,11 @@ function findingsFor(blanked) {
     const open = blanked.indexOf("(", m.index);
     const end = open >= 0 ? parenSpanEnd(blanked, open) : m.index + 400;
     const span = blanked.slice(open >= 0 ? open : m.index, end);
-    // For .cookie()/.setCookie()/.cookies.set() (m[1] defined) the flags live in the options OBJECT as
-    // identifier keys, so strip string literals first: a flag word inside the cookie NAME or value
-    // (e.g. res.cookie('session_secure', t)) must NOT satisfy the check. For the setHeader Set-Cookie form
-    // (m[1] undefined) the flags live inside the header STRING, so test the span as-is.
-    const optionsForm = m[1] !== undefined;
+    // For the call/store forms (.cookie()/.setCookie()/<…cookie…>.set()) the flags live in the options
+    // OBJECT as identifier keys, so strip string literals first: a flag word inside the cookie NAME or
+    // value (e.g. res.cookie('session_secure', t)) must NOT satisfy the check. Only the setHeader
+    // Set-Cookie form carries the flags inside the header STRING, so test that span as-is.
+    const optionsForm = !/^setHeader/i.test(m[0]);
     const testOn = optionsForm ? span.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, '""') : span;
     const missing = ["HttpOnly", "Secure", "SameSite"].filter((f) => !new RegExp(f, "i").test(testOn));
     if (missing.length) out.push({ rule: "cookie-insecure", index: m.index, end, missing });

@@ -66,6 +66,15 @@ describe("check-auth-provider gate (Google-only, ADR-0004)", () => {
     expect(run()).toBe(0);
   });
 
+  it("does NOT false-flag forbidden tokens inside comments (exit 0)", () => {
+    withSrc(
+      `// Auth is Google-only: never call .signUp() or .signInWithPassword().\n` +
+        `/* and do not set provider: "github" here */\n` +
+        `await client.auth.signInWithOAuth({ provider: "google" });\n`,
+    );
+    expect(run()).toBe(0);
+  });
+
   it("FAILS CLOSED when there is no src tree (exit 2)", () => {
     // no src/ created
     expect(run()).toBe(2);

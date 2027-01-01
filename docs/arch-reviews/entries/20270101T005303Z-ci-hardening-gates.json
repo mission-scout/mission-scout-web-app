@@ -1,0 +1,73 @@
+{
+  "timestamp": "20270101T005303Z",
+  "change_ref": "chore/ci-hardening",
+  "reviewer": "judge-arch (fresh-context subagent, general-purpose)",
+  "standard": ["docs/adr/0002", "docs/adr/0004", "docs/adr/0006..0011", "CLAUDE.md four questions"],
+  "scope": {
+    "files_changed": 30,
+    "code_files_explicit": [
+      "scripts/check-owasp-lints.mjs",
+      "scripts/check-adr.mjs",
+      "scripts/check-security-coverage.mjs",
+      "scripts/check-auth-provider.mjs",
+      "scripts/verify-check-discrimination.mjs",
+      "src/infrastructure/auth/update-session.ts"
+    ],
+    "grouped": "docs/adr/0006..0011, docs/arch-reviews/README.md, 8 test files, playwright.config.ts, stryker.config.json, vitest.mutation.config.mts, security-coverage.config.json, ci.yml, package.json, package-lock.json, .gitignore"
+  },
+  "matrix_summary": {
+    "note": "Per file x 4 questions (boundary, ownership, dependency, error-handling). Config/doc/test files grouped with a reason; every .mjs gate and the one .ts app-code file got explicit per-question verdicts.",
+    "scripts/check-owasp-lints.mjs": { "boundary": "cleared", "ownership": "cleared", "dependency": "n/a", "error-handling": "cleared (fail-closed); F2 detection gap (fixed)" },
+    "scripts/check-adr.mjs": { "boundary": "cleared", "ownership": "n/a", "dependency": "n/a", "error-handling": "cleared (fail-closed)" },
+    "scripts/check-security-coverage.mjs": { "boundary": "cleared", "ownership": "cleared (reuses official gherkin parser via lib/bdd.mjs, no fork)", "dependency": "n/a", "error-handling": "cleared (fail-closed comprehensively)" },
+    "scripts/check-auth-provider.mjs": { "boundary": "cleared (focused gate, not bolted onto check-architecture)", "ownership": "cleared (echoes ADR-0004; ADR owns the decision)", "dependency": "n/a", "error-handling": "cleared (fail-closed); F1 false-positive (fixed)" },
+    "scripts/verify-check-discrimination.mjs": { "boundary": "cleared", "ownership": "cleared (single registry owns check->test map)", "dependency": "n/a", "error-handling": "cleared (snapshot/restore on signal/throw/finally)" },
+    "src/infrastructure/auth/update-session.ts": { "boundary": "cleared", "ownership": "cleared (consumes single-owner SESSION_COOKIE_OPTIONS)", "dependency": "cleared (no imports touched; infra may import next/@supabase per ADR-0002)", "error-handling": "cleared (getUser error path recovers/reports; both ignore comments honest)" }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "question": "error-handling",
+      "severity": "low",
+      "file": "scripts/check-auth-provider.mjs",
+      "summary": "Gate matched forbidden tokens inside comments/strings (false positive, fail-safe).",
+      "evidence": "Ran the real gate from a temp cwd whose only src file was comments + `export const ok = 1;` -> exit 1 with 3 spurious violations.",
+      "resolution": "FIXED in-change: added blankComments() (length/newline-preserving) before matching; added a commented-token fixture to check-auth-provider.test.ts (now 9 cases). String literals deliberately not blanked (would blind the provider check, whose drift value is a string) - residual documented.",
+      "status": "fixed"
+    },
+    {
+      "id": "F2",
+      "question": "under-engineering",
+      "severity": "low",
+      "file": "scripts/check-owasp-lints.mjs",
+      "summary": "COOKIE_CALL regex missed cookieStore.set(...)-shaped sinks (false negative); the repo's own server-client.ts:26 uses that shape.",
+      "evidence": "`cookieStore.set(\"session\", token, { path: \"/\" })` (no flags) -> gate exit 0, not flagged.",
+      "resolution": "FIXED in-change: broadened COOKIE_CALL to `\\b\\w*cookie\\w*\\.set\\s*\\(` and switched optionsForm detection to `!/^setHeader/i.test(m[0])`; added two cookieStore.set fixtures (fail + pass) to check-owasp-lints.test.ts (now 10 cases). The now-flagged server-client.ts:26 got a reasoned owasp-lint:ignore (flags via cookieOptions: SESSION_COOKIE_OPTIONS, line 18, pinned by session-cookie.test.ts).",
+      "status": "fixed"
+    },
+    {
+      "id": "O1",
+      "question": "ownership",
+      "severity": "med-if-in-scope",
+      "file": "src/infrastructure/auth/session-cookie.ts",
+      "summary": "ADR-0004 specifies an opaque `__Host-` session cookie; SESSION_COOKIE_OPTIONS sets HttpOnly/Secure/SameSite/Path but no `__Host-` prefix, and the cookie name is Supabase's sb-<ref>-auth-token, so the `__Host-` guarantee is unrealized.",
+      "evidence": "`git grep __Host -- src` -> NONE. File is UNCHANGED on this branch.",
+      "resolution": "OUT OF SCOPE (pre-existing; session-cookie.ts not in this diff). The update-session.ts ignore comment claims only HttpOnly+Secure+SameSite via SESSION_COOKIE_OPTIONS, which is HONEST and cleared - it does not claim `__Host-`. Surfaced to the owner as a follow-up: either realize `__Host-` (non-trivial - Supabase owns the cookie name) or amend ADR-0004 to match the implemented design.",
+      "status": "deferred_follow_up"
+    }
+  ],
+  "minor_notes": [
+    "N1 check-auth-provider: PROVIDER regex matches only ' and \", not backticks; a non-auth provider: key would false-positive. Both acknowledged in ADR-0011 Limitation; fail safe.",
+    "N2 check-security-coverage: coverage is surface-level not file-level (one scenario satisfies the gate for every file touching that surface). Documented in ADR-0010; deliberate.",
+    "N3 check-adr: directory scan filter skips any ADR whose name does not start with a digit; matches the NNNN-*.md convention."
+  ],
+  "grep_battery": [
+    { "cmd": "git grep -nE \"request|response|cookie|next/\" -- src/domain src/application", "result": "all matches are comments/docstrings only; no framework-object use, no next/ import in inner layers." },
+    { "cmd": "git grep -nE \"^\\s*import .* from ['\\\"](next|react|react-dom|server-only|client-only|@/infrastructure|@/app|@/components|@/lib)\" -- src/domain src/application", "result": "only application/auth/identity-policy.ts imports type from @/application/auth/gateway (application->application, type-only, allowed). Dependency rule holds." },
+    { "cmd": "git grep __Host -- src", "result": "NONE (O1)." }
+  ],
+  "mechanical_result": { "check": "check-architecture", "exit": 0, "detail": "0 violations across 17 governed file(s); 27 files scanned." },
+  "gates_green_on_branch": ["check-architecture", "check-owasp-lints", "check-security-coverage", "check-auth-provider", "check-adr", "check:gates (11/11 discriminate)", "test:coverage 175 @ 100%", "check:shape", "lint", "typecheck"],
+  "verdict": "PASS",
+  "verdict_detail": "No high/medium in-scope findings; no boundary, data-ownership, or dependency-direction violation introduced. The two LOW, fail-safe matcher-precision findings (F1, F2) were fixed in-change with regression tests; one pre-existing out-of-scope item (O1) surfaced to the owner."
+}

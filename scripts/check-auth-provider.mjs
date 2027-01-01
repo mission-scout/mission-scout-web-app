@@ -17,12 +17,18 @@
 // Fails CLOSED: a missing src tree or zero scanned files exits non-zero.
 // Exit: 0 clean, 1 a Google-only violation, 2 could not run / nothing scanned.
 //
+// Comments are blanked before matching (length- and newline-preserving, so line
+// numbers stay correct), so a doc comment that merely MENTIONS a forbidden method
+// or provider (e.g. `// never call .signUp()`) does not false-fail a clean commit.
+//
 // Limitation: static and token-based. It cannot catch a fully hand-rolled auth
-// path that avoids these Supabase method names, and the provider check reads any
-// `provider:` string key (today the only one is the OAuth provider). A non-auth
-// `provider:` field added later would need tuning here; it fails safe (flags, not
-// misses). A genuine, reasoned exception is recorded as a new ADR that supersedes
-// or amends ADR-0004, not a silent edit to this list.
+// path that avoids these Supabase method names; it does not blank string literals
+// (doing so would blind the provider check, whose drift value IS a string), so a
+// forbidden token inside a runtime string is a rare residual false-positive; and
+// the provider check reads any `provider:` string key (today only the OAuth one). A
+// non-auth `provider:` field added later would need tuning here; it fails safe
+// (flags, not misses). A genuine, reasoned exception is recorded as a new ADR that
+// supersedes or amends ADR-0004, not a silent edit to this list.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
@@ -55,6 +61,14 @@ function lineAt(src, index) {
   return line;
 }
 
+// Blank /* */ and // comments, keeping length and newlines so match offsets and
+// line numbers stay aligned. `[^:]` before // leaves `https://` URLs intact.
+function blankComments(s) {
+  return s
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+    .replace(/(^|[^:])\/\/[^\n]*/g, (m, p1) => p1 + " ".repeat(m.length - p1.length));
+}
+
 if (!existsSync(SRC)) {
   console.error("check-auth-provider: FAIL (closed) — no src/ directory found");
   process.exit(2);
@@ -68,7 +82,7 @@ if (files.length === 0) {
 const violations = [];
 for (const file of files) {
   const rel = relative(ROOT, file).split(sep).join("/");
-  const src = readFileSync(file, "utf8");
+  const src = blankComments(readFileSync(file, "utf8"));
   for (const m of src.matchAll(FORBIDDEN_CALL)) {
     violations.push(`${rel}:${lineAt(src, m.index)} uses ${m[1]}() — not a Google-only sign-in path`);
   }

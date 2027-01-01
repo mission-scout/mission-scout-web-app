@@ -56,6 +56,16 @@ describe("check-owasp-lints gate", () => {
     expect(runLints(f)).toBe(0);
   });
 
+  it("FAILS on a cookieStore.set sink without the three flags (exit 1)", () => {
+    const f = write("store.ts", 'cookieStore.set("session", token, { path: "/" });\n');
+    expect(runLints(f)).toBe(1);
+  });
+
+  it("passes a cookieStore.set sink with all three flags (exit 0)", () => {
+    const f = write("store-ok.ts", 'cookieStore.set("session", token, { httpOnly: true, secure: true, sameSite: "lax" });\n');
+    expect(runLints(f)).toBe(0);
+  });
+
   it("honors a reasoned owasp-lint:ignore on the finding line (exit 0)", () => {
     const f = write("ignored.ts", 'res.cookie("session", token, { path: "/" }); // owasp-lint:ignore=cookie-insecure flags applied downstream\n');
     expect(runLints(f)).toBe(0);
