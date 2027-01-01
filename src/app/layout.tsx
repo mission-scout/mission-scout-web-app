@@ -1,21 +1,31 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Hanken_Grotesk, Lexend } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Headings: Hanken Grotesk (used at weight 700). Body: Lexend (weight 400).
+// Both are variable fonts loaded through next/font (self-hosted, preconnected,
+// no layout shift), exposed as CSS variables the theme maps to Tailwind's
+// font-heading / font-sans. A system fallback keeps text readable if a font
+// fails to load (graceful degradation). See ADR-0012.
+const hankenGrotesk = Hanken_Grotesk({
+  variable: "--font-display",
   subsets: ["latin"],
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const lexend = Lexend({
+  variable: "--font-body",
   subsets: ["latin"],
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {
   title: "Mission Scout",
-  description: "Find the right partners, funders, sponsors, and customers for your nonprofit.",
+  description:
+    "Find the right partners, funders, sponsors, and customers for your nonprofit.",
 };
 
 export default function RootLayout({
@@ -24,7 +34,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${hankenGrotesk.variable} ${lexend.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

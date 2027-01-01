@@ -7,9 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -117,14 +116,99 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* ── Responsive type scale ────────────────────────────────────────────────
+   Base unit: 1rem = 20px (html font-size is 125% of the 16px browser default,
+   so the user's own font-size setting still scales everything proportionally).
+   Sizes are in rem — root-relative, so they are exact and never compound when a
+   heading sits inside smaller-text content. Tokens step up at the md (48rem =
+   768px) and lg (64rem = 1024px) breakpoints. Paragraph text lands on the
+   requested 16 / 20 / 24px; headings are built around it. Note: inside a media
+   query, rem resolves against the browser default (~16px), so 48rem = 768px and
+   64rem = 1024px; in a declaration, rem = 20px (the 125% root). See ADR-0012. */
+:root {
+  --text-h1: 1.8rem; /* 36px */
+  --text-h2: 1.5rem; /* 30px */
+  --text-h3: 1.2rem; /* 24px */
+  --text-h4: 1rem; /* 20px */
+  --text-h5: 0.9rem; /* 18px */
+  --text-h6: 0.8rem; /* 16px */
+  --text-body: 0.8rem; /* 16px */
+  --text-small: 0.7rem; /* 14px */
+  --leading-heading: 1.2;
+  --leading-body: 1.6;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-h1: 2.25rem; /* 45px */
+    --text-h2: 1.8rem; /* 36px */
+    --text-h3: 1.5rem; /* 30px */
+    --text-h4: 1.2rem; /* 24px */
+    --text-h5: 1.1rem; /* 22px */
+    --text-h6: 1rem; /* 20px */
+    --text-body: 1rem; /* 20px */
+    --text-small: 0.8rem; /* 16px */
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --text-h1: 2.8rem; /* 56px */
+    --text-h2: 2.2rem; /* 44px */
+    --text-h3: 1.8rem; /* 36px */
+    --text-h4: 1.4rem; /* 28px */
+    --text-h5: 1.3rem; /* 26px */
+    --text-h6: 1.2rem; /* 24px */
+    --text-body: 1.2rem; /* 24px */
+    --text-small: 0.9rem; /* 18px */
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-size: 125%; /* 1rem = 20px; relative to the browser default so zoom and user font-size settings still scale */
+    @apply font-sans;
+  }
   body {
     @apply bg-background text-foreground;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
   }
-  html {
-    @apply font-sans;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    line-height: var(--leading-heading);
+  }
+  h1 {
+    font-size: var(--text-h1);
+  }
+  h2 {
+    font-size: var(--text-h2);
+  }
+  h3 {
+    font-size: var(--text-h3);
+  }
+  h4 {
+    font-size: var(--text-h4);
+  }
+  h5 {
+    font-size: var(--text-h5);
+  }
+  h6 {
+    font-size: var(--text-h6);
+  }
+  p {
+    font-size: var(--text-body);
+  }
+  small {
+    font-size: var(--text-small);
   }
 }
