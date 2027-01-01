@@ -1,9 +1,20 @@
 name: CI
 
-# Blocking quality gate on every PR and every push to main (Week 5 QA). Steps run
-# fast-to-slow so the cheapest failure stops the build first. For these to block
-# merges, make the "ci" check Required in the repo's branch-protection ruleset for
-# main (see README "CI / branch protection").
+# Blocking quality gates on every PR and every push to main (Week 5 QA). Each gate
+# is its OWN job, so it surfaces as its own required check on the PR and a failure
+# names the exact gate instead of one opaque "ci" line. Fast static gates fan out
+# in a matrix; the heavier test, build, and per-browser e2e jobs run in parallel.
+#
+# The single "ci" required check is PRESERVED as an aggregate job (bottom) that is
+# green only when all 22 gates pass, so existing branch protection keeps working
+# with no change. To make a failure point at the exact gate in the ruleset, you may
+# additionally require any of these granular checks for main (each appears on a run
+# once before the ruleset can list it):
+#   lint, typecheck, architecture, adr, csp-pages, auth-provider, owasp-lints,
+#   security-coverage, gherkin-valid, bdd-tags, bdd-datastore, bdd-coverage,
+#   check-discrimination, unit, test-shape, bdd-run, integration, mutation-auth,
+#   build, e2e-chromium, e2e-firefox, e2e-webkit
+# See README "CI / branch protection".
 on:
   push:
     branches: [main]
@@ -12,79 +23,195 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same ref cancels the older in-flight run, so 22 parallel jobs
+# are not wasted on a superseded commit.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  ci:
+  # 13 fast static gates, one check each. fail-fast:false so one red gate does not
+  # cancel the others — every gate reports its own verdict.
+  static:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: lint, run: npm run lint }
+          - { name: typecheck, run: npm run typecheck }
+          - { name: architecture, run: npm run check:architecture }
+          - { name: adr, run: npm run check:adr }
+          - { name: csp-pages, run: npm run check:csp-pages }
+          - { name: auth-provider, run: npm run check:auth-provider }
+          - { name: owasp-lints, run: npm run check:owasp }
+          - { name: security-coverage, run: npm run check:security-coverage }
+          - { name: gherkin-valid, run: node scripts/check-gherkin-valid.mjs }
+          - { name: bdd-tags, run: node scripts/check-bdd-tags.mjs }
+          - { name: bdd-datastore, run: node scripts/gen-bdd-index.mjs --check }
+          - { name: bdd-coverage, run: node scripts/check-bdd-coverage.mjs }
+          - { name: check-discrimination, run: npm run check:gates }
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - run: npm ci
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint (zero warnings)
-        run: npm run lint
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Architecture gate
-        run: npm run check:architecture
-
+  # Unit suite + strict 100% coverage. Publishes the JUnit report the shape gate reads.
+  unit:
+    name: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Unit tests + coverage (strict 100%)
         run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: junit-unit
+          path: reports/junit.xml
+          if-no-files-found: error
 
+  # Test-pyramid shape gate, reading the unit suite's JUnit report (dependency-free check).
+  test-shape:
+    name: test-shape
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: junit-unit
+          path: reports
       - name: Test-pyramid shape gate
-        run: node scripts/check-test-shape.mjs
+        run: npm run check:shape
 
-      - name: BDD gates (gherkin valid, tags, datastore, coverage)
-        run: npm run check:bdd
-
+  # BDD suite runs strict (undefined/pending fail) and the run is reconciled against the datastore.
+  bdd-run:
+    name: bdd-run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: BDD suite runs strict + execution reconciled
         run: npm run test:bdd:verify
 
-      - name: OWASP code lints (jwt alg:none, insecure cookies)
-        run: npm run check:owasp
-
-      - name: OWASP security-coverage gate (every surface has an @security scenario)
-        run: npm run check:security-coverage
-
-      - name: Auth-provider drift gate (Google-only, ADR-0004)
-        run: npm run check:auth-provider
-
-      - name: ADR well-formedness gate
-        run: npm run check:adr
-
-      - name: CSP dynamic-page gate (every page is a blocking route, ADR-0014)
-        run: npm run check:csp-pages
-
-      - name: Mutation gate (every check discriminates)
-        run: npm run check:gates
-
+  # Integration tests against a real Postgres (Testcontainers; Docker is preinstalled on ubuntu-latest).
+  integration:
+    name: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Integration tests (tenancy RLS, real Postgres via Testcontainers)
         run: npm run test:integration
 
+  # Mutation testing over the auth modules (Stryker) — proves the auth tests detect faults.
+  mutation-auth:
+    name: mutation-auth
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Mutation testing — auth modules (Stryker)
         run: npm run test:mutation
 
+  # Production build.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Build
         run: npm run build
 
-      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
-        run: npx playwright install --with-deps chromium firefox webkit
-
-      - name: End-to-end (Playwright)
-        run: npm run test:e2e
+  # End-to-end on each browser engine, one check per engine (ADR-0009).
+  e2e:
+    name: e2e-${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Install Playwright browser (${{ matrix.browser }})
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: End-to-end (Playwright, ${{ matrix.browser }})
+        run: npm run test:e2e -- --project=${{ matrix.browser }}
         # Public (browser-safe) placeholders so the app boots: the server-side
         # Supabase env reader fails closed when these are absent, and the proxy
         # runs on every request. These are NEXT_PUBLIC_* values, not secrets; the
-        # e2e smoke never authenticates (getUser with no cookies returns
-        # session-missing locally, no network). A real Supabase test project would
-        # be wired as repo variables when live sign-in e2e is added.
+        # e2e smoke never authenticates. A real Supabase test project would be
+        # wired as repo variables when live sign-in e2e is added.
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-e2e
+
+  # Aggregate check: green only when every gate above passed. This keeps the single
+  # "ci" required status check working, so branch protection needs no change while
+  # the 22 granular checks become visible. `if: always()` so it runs even after a
+  # gate fails, then fails itself unless every dependency reported success.
+  ci:
+    name: ci
+    needs:
+      - static
+      - unit
+      - test-shape
+      - bdd-run
+      - integration
+      - mutation-auth
+      - build
+      - e2e
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify every gate passed
+        run: |
+          results="${{ join(needs.*.result, ' ') }}"
+          echo "gate results: $results"
+          for r in $results; do
+            if [ "$r" != "success" ]; then
+              echo "::error::a CI gate did not pass (result: $r)"
+              exit 1
+            fi
+          done
+          echo "all 22 gates passed"
