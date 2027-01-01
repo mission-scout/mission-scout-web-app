@@ -1,22 +1,23 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 30,
+  "total": 34,
   "byDomain": {
     "auth": 27,
-    "health": 3
+    "health": 3,
+    "tenancy": 4
   },
   "bySeverity": {
-    "critical": 10,
-    "high": 15,
+    "critical": 12,
+    "high": 17,
     "medium": 3,
     "low": 2
   },
   "byCategory": {
     "adverse": 4,
-    "boundary": 5,
-    "negative": 6,
-    "happy": 9,
-    "permission": 1,
+    "boundary": 6,
+    "negative": 7,
+    "happy": 10,
+    "permission": 2,
     "timeout": 3,
     "error": 1,
     "empty-overflow": 1
@@ -440,6 +441,62 @@
       "category": "empty-overflow",
       "quality": "reliability",
       "severity": "low",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "See only your own organization's data after signing in",
+      "featureFile": "features/tenancy/data-isolation.feature",
+      "scenario": "A member acts with the role of the organization they act in",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "tenant-active-org",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "See only your own organization's data after signing in",
+      "featureFile": "features/tenancy/data-isolation.feature",
+      "scenario": "A member cannot act in an organization they do not belong to",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "tenant-active-org",
+      "category": "permission",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "See only your own organization's data after signing in",
+      "featureFile": "features/tenancy/data-isolation.feature",
+      "scenario": "A member may act in an organization they belong to",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "tenant-active-org",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "See only your own organization's data after signing in",
+      "featureFile": "features/tenancy/data-isolation.feature",
+      "scenario": "A user with no membership can act in no organization",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "tenant-active-org",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
       "status": "covered"
     }
   ]

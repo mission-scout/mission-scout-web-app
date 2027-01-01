@@ -62,6 +62,9 @@ jobs:
       - name: Mutation gate (every check discriminates)
         run: npm run check:gates
 
+      - name: Integration tests (tenancy RLS, real Postgres via Testcontainers)
+        run: npm run test:integration
+
       - name: Mutation testing — auth modules (Stryker)
         run: npm run test:mutation
 
