@@ -56,6 +56,9 @@ jobs:
       - name: Mutation gate (every check discriminates)
         run: npm run check:gates
 
+      - name: Mutation testing — auth modules (Stryker)
+        run: npm run test:mutation
+
       - name: Build
         run: npm run build
 
