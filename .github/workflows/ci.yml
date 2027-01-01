@@ -6,13 +6,14 @@ name: CI
 # in a matrix; the heavier test, build, and per-browser e2e jobs run in parallel.
 #
 # The single "ci" required check is PRESERVED as an aggregate job (bottom) that is
-# green only when all 22 gates pass, so existing branch protection keeps working
+# green only when all 25 gates pass, so existing branch protection keeps working
 # with no change. To make a failure point at the exact gate in the ruleset, you may
 # additionally require any of these granular checks for main (each appears on a run
 # once before the ruleset can list it):
 #   lint, typecheck, architecture, adr, csp-pages, auth-provider, owasp-lints,
 #   security-coverage, gherkin-valid, bdd-tags, bdd-datastore, bdd-coverage,
-#   check-discrimination, unit, test-shape, bdd-run, integration, mutation-auth,
+#   check-discrimination, crypto-policy, session-verification, crypto-agility,
+#   unit, test-shape, bdd-run, integration, mutation-auth,
 #   build, e2e-chromium, e2e-firefox, e2e-webkit
 # See README "CI / branch protection".
 on:
@@ -23,14 +24,14 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same ref cancels the older in-flight run, so 22 parallel jobs
+# A newer push to the same ref cancels the older in-flight run, so 25 parallel jobs
 # are not wasted on a superseded commit.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # 13 fast static gates, one check each. fail-fast:false so one red gate does not
+  # 16 fast static gates, one check each. fail-fast:false so one red gate does not
   # cancel the others — every gate reports its own verdict.
   static:
     name: ${{ matrix.name }}
@@ -52,6 +53,9 @@ jobs:
           - { name: bdd-datastore, run: node scripts/gen-bdd-index.mjs --check }
           - { name: bdd-coverage, run: node scripts/check-bdd-coverage.mjs }
           - { name: check-discrimination, run: npm run check:gates }
+          - { name: crypto-policy, run: npm run check:crypto }
+          - { name: session-verification, run: npm run check:session }
+          - { name: crypto-agility, run: npm run check:crypto-agility }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -188,7 +192,7 @@ jobs:
 
   # Aggregate check: green only when every gate above passed. This keeps the single
   # "ci" required status check working, so branch protection needs no change while
-  # the 22 granular checks become visible. `if: always()` so it runs even after a
+  # the 25 granular checks become visible. `if: always()` so it runs even after a
   # gate fails, then fails itself unless every dependency reported success.
   ci:
     name: ci
@@ -214,4 +218,4 @@ jobs:
               exit 1
             fi
           done
-          echo "all 22 gates passed"
+          echo "all 25 gates passed"

@@ -25,6 +25,9 @@
     "check:auth-provider": "node scripts/check-auth-provider.mjs",
     "check:adr": "node scripts/check-adr.mjs docs/adr",
     "check:csp-pages": "node scripts/check-csp-dynamic-pages.mjs",
+    "check:crypto": "node scripts/check-crypto-policy.mjs",
+    "check:session": "node scripts/check-session-verification.mjs",
+    "check:crypto-agility": "node scripts/check-crypto-agility.mjs",
     "check:gates": "node scripts/verify-check-discrimination.mjs"
   },
   "dependencies": {
