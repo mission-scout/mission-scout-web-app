@@ -73,10 +73,10 @@ utilities still override the base where a specific screen needs it.
 - "em" is realized as `rem` (root-em): still relative, never px, and exact regardless of
   nesting. Literal parent-relative `em` was rejected for the compounding reason above. This
   is the one deviation from the wording of the request. The owner approved the scale numbers
-  (20px base, 16 / 20 / 24px paragraph); the em-to-rem substitution is being confirmed with
-  them explicitly rather than assumed, per the "ask before design decisions" rule. If they
-  want literal `em`, the tokens switch with no change to the rendered sizes on un-nested
-  elements.
+  (20px base, 16 / 20 / 24px paragraph) and, asked explicitly whether to keep `rem` or switch
+  to literal `em`, chose to keep `rem` (2026-12-31). The substitution is a recorded, confirmed
+  decision, not an assumption; switching to literal `em` later would change no rendered size on
+  un-nested elements.
 - Accessibility: the `%` root plus `rem` tokens scale with the user's browser font-size
   (WCAG 1.4.4); headings carry a system fallback for graceful degradation.
 - The scale governs default headings and paragraphs. Current placeholder pages use Tailwind
