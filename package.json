@@ -24,6 +24,7 @@
     "check:security-coverage": "node scripts/check-security-coverage.mjs --config scripts/security-coverage.config.json src",
     "check:auth-provider": "node scripts/check-auth-provider.mjs",
     "check:adr": "node scripts/check-adr.mjs docs/adr",
+    "check:csp-pages": "node scripts/check-csp-dynamic-pages.mjs",
     "check:gates": "node scripts/verify-check-discrimination.mjs"
   },
   "dependencies": {

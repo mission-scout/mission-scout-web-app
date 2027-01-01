@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
@@ -58,9 +59,10 @@ function GoogleMark() {
   );
 }
 
-// Dynamic islands: only these read the per-request searchParams, so the brand and
-// the sign-in button prerender instantly (Next Cache Components), and the error
-// and the preserved destination fill in per request.
+// The page renders per request (await connection, below) so the strict nonce-based
+// CSP can stamp a fresh nonce onto Next's scripts (requirements ADR-0044; see
+// docs/adr/0014). These async islands still isolate the per-request searchParams
+// reads behind Suspense, so the error and the preserved destination fill in cleanly.
 
 async function SignInError({ params }: { params: SignInParams }) {
   const { error } = await params;
@@ -82,11 +84,16 @@ async function PreservedDestination({ params }: { params: SignInParams }) {
   return <input type="hidden" name="next" value={next} />;
 }
 
-export default function SignInPage({
+// instant = false: a blocking route (Cache Components). The whole page renders per
+// request so the strict nonce CSP can stamp the nonce onto Next's own scripts.
+export const instant = false;
+
+export default async function SignInPage({
   searchParams,
 }: {
   searchParams: SignInParams;
 }) {
+  await connection();
   return (
     <main className="flex min-h-svh flex-col items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm">

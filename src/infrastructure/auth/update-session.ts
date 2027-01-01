@@ -9,8 +9,23 @@ import { SESSION_COOKIE_OPTIONS } from "@/infrastructure/auth/session-cookie";
 // session cookies back onto the response. Cookie options match the server client
 // (HttpOnly, Secure, SameSite=Lax, Path=/). See docs/adr/0004. Covered by the
 // staging round-trip and integration tests, not unit coverage.
-export async function updateSession(request: NextRequest): Promise<NextResponse> {
-  let response = NextResponse.next({ request });
+export async function updateSession(
+  request: NextRequest,
+  extraRequestHeaders?: Readonly<Record<string, string>>,
+): Promise<NextResponse> {
+  // Thread caller-supplied request headers (the CSP nonce and its policy) through
+  // to the renderer while keeping the Supabase cookie refresh intact. Rebuilt on
+  // each next() so a rotated cookie is carried along with the added headers.
+  const nextArg = () => {
+    if (extraRequestHeaders === undefined) return { request };
+    const headers = new Headers(request.headers);
+    for (const [name, value] of Object.entries(extraRequestHeaders)) {
+      headers.set(name, value);
+    }
+    return { request: { headers } };
+  };
+
+  let response = NextResponse.next(nextArg());
   const { url, anonKey } = readSupabaseEnv();
   const supabase = createServerClient(url, anonKey, {
     cookieOptions: SESSION_COOKIE_OPTIONS,
@@ -22,7 +37,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
         for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value); // owasp-lint:ignore=cookie-insecure request-jar write, not a Set-Cookie response header
         }
-        response = NextResponse.next({ request });
+        response = NextResponse.next(nextArg());
         for (const { name, value, options } of cookiesToSet) {
           response.cookies.set(name, value, options); // owasp-lint:ignore=cookie-insecure flags via SESSION_COOKIE_OPTIONS (session-cookie.ts)
         }
