@@ -8,12 +8,16 @@
 // makes them the organization's admin in one transaction.
 
 import type { Result } from "@/domain/result";
-import type { OrganizationName } from "@/domain/tenancy/organization";
+import type { OrganizationProfile } from "@/domain/tenancy/organization";
 
 /** An organization as the data store returns it after creation. */
 export interface Organization {
   readonly id: string;
   readonly name: string;
+  readonly website: string | null;
+  readonly legalEntity: string | null;
+  readonly country: string | null;
+  readonly region: string | null;
 }
 
 /** Why a tenancy gateway call could not complete. */
@@ -22,12 +26,12 @@ export type TenancyGatewayError = "not-authenticated" | "create-failed";
 /** The boundary to the organization/membership store (Supabase Postgres + RLS). */
 export interface TenancyGateway {
   /**
-   * Create an organization named `name` and make the current signed-in user its
-   * admin, atomically. Fails closed: when no user is authenticated the adapter maps
-   * the database's auth error to "not-authenticated"; any other failure is
-   * "create-failed". Never throws — failure is returned as a value.
+   * Create an organization from a validated `profile` and make the current signed-in
+   * user its admin, atomically. Fails closed: when no user is authenticated the
+   * adapter maps the database's auth error to "not-authenticated"; any other failure
+   * is "create-failed". Never throws — failure is returned as a value.
    */
   createOrganization(
-    name: OrganizationName,
+    profile: OrganizationProfile,
   ): Promise<Result<Organization, TenancyGatewayError>>;
 }
