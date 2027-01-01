@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**30** scenario(s) total.
+**34** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,3 +36,7 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | health | System health summary | A dependency that is down reports degraded | internal | health-summary | error | reliability | high | covered |
 | health | System health summary | All dependencies up reports ok | internal | health-summary | happy | reliability | high | covered |
 | health | System health summary | No dependency checks reports ok | internal | health-summary | empty-overflow | reliability | low | covered |
+| tenancy | See only your own organization's data after signing in | A member acts with the role of the organization they act in | member | tenant-active-org | boundary | security | high | covered |
+| tenancy | See only your own organization's data after signing in | A member cannot act in an organization they do not belong to | member | tenant-active-org | permission | security | critical | covered |
+| tenancy | See only your own organization's data after signing in | A member may act in an organization they belong to | member | tenant-active-org | happy | security | high | covered |
+| tenancy | See only your own organization's data after signing in | A user with no membership can act in no organization | user | tenant-active-org | negative | security | critical | covered |
