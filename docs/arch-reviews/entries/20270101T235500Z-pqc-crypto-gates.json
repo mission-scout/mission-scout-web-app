@@ -1,0 +1,81 @@
+{
+  "timestamp": "20270101T235500Z",
+  "change_ref": "feat/pqc-crypto-gates",
+  "reviewer": "judge-arch (fresh-context subagent, Explore)",
+  "standard": ["docs/adr/0002", "docs/adr/0013", "scripts/check-auth-provider.mjs (gate pattern)", "CLAUDE.md four questions", "verifiable-quality-gates"],
+  "scope": {
+    "files_changed": 13,
+    "code_files_explicit": [
+      "scripts/check-crypto-policy.mjs",
+      "scripts/check-session-verification.mjs",
+      "scripts/check-crypto-agility.mjs",
+      "scripts/verify-check-discrimination.mjs"
+    ],
+    "grouped": "docs/adr/0017..0020, test/unit/check-crypto-policy|session-verification|crypto-agility.test.ts, package.json, .github/workflows/ci.yml"
+  },
+  "matrix_summary": {
+    "note": "Each new gate script x 4 questions; tests x discrimination; ADRs x MADR well-formedness; config files grouped with a reason.",
+    "scripts/check-crypto-policy.mjs": { "boundary": "cleared (scripts/, mirrors check-auth-provider)", "ownership": "cleared (owns AES-256-GCM-only + no-asymmetric-confidentiality; no overlap with check-owasp-lints or identity.ts)", "dependency": "n/a (node:fs/path only)", "error-handling": "cleared (fail-closed exit 2/1/0)" },
+    "scripts/check-session-verification.mjs": { "boundary": "cleared", "ownership": "cleared (owns no-unverified-getSession; nothing else owns it)", "dependency": "n/a", "error-handling": "cleared (fail-closed; ignore-escape read from raw line)" },
+    "scripts/check-crypto-agility.mjs": { "boundary": "cleared", "ownership": "cleared (owns algId+keyId tagging)", "dependency": "n/a", "error-handling": "cleared (fail-closed)" },
+    "scripts/verify-check-discrimination.mjs": { "boundary": "cleared", "ownership": "cleared (+3 REGISTRY entries map gate->test)", "dependency": "n/a", "error-handling": "cleared (fails closed on missing check/test)" },
+    "test files (x3)": { "discrimination": "cleared (run real gate as subprocess; FAIL cases expect exit 1, fail-closed expect 2; all go red under no-op mutation; registered)" },
+    "docs/adr/0017..0020": { "madr": "cleared (Status/Context/>=2 options/consequences/confirmation; 0018 honestly states no-repo-gate; 0019 does the duplication analysis)" },
+    "package.json / ci.yml": { "all": "cleared (3 scripts + 3 matrix entries; names match; aggregate ci needs static so merges are gated; count honest at 25)" }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "question": "under-engineering",
+      "severity": "medium",
+      "file": "scripts/check-crypto-policy.mjs, scripts/check-crypto-agility.mjs",
+      "summary": "Gates keyed only off node:crypto identifiers; a Web Crypto path (subtle.encrypt({name:'RSA-OAEP'}), 'AES-CBC', ECDH) in this Next.js app would evade all three — the standard crypto API in the edge runtime.",
+      "evidence": "FORBIDDEN_ASYM/CONSTRUCTS_CIPHER matched only create(Cipher|Decipher)iv + node RSA/ECDH calls; grep 'subtle.' src/ -> 0 (latent gap, not a live miss).",
+      "resolution": "FIXED in-change: crypto-policy forbids Web Crypto name literals \"AES-CBC\"/\"AES-CTR\"/\"AES-ECB\"/\"RSA-OAEP\"/\"ECDH\" and uses an AES allowlist (aes-256-gcm / -gcm-siv only); crypto-agility adds subtle.encrypt|wrapKey to CONSTRUCTS_CIPHER. 6 new crypto-policy fixtures + 2 crypto-agility fixtures prove detection (31 tests); check:gates 15/15.",
+      "status": "fixed"
+    },
+    {
+      "id": "F2",
+      "question": "error-handling",
+      "severity": "low",
+      "file": ".github/workflows/ci.yml",
+      "summary": "Two comment lines still said '22' after the matrix grew to 25 (comment-only drift).",
+      "evidence": "ci.yml 'so 22 parallel jobs' and 'the 22 granular checks become visible' (L27, L195).",
+      "resolution": "FIXED in-change: both -> 25 (the enforced count was already honest; aggregate needs the 16-leg static matrix).",
+      "status": "fixed"
+    },
+    {
+      "id": "F3",
+      "question": "over-engineering",
+      "severity": "low",
+      "file": "scripts/check-crypto-agility.mjs",
+      "summary": "Presence check — satisfied by an algId/keyId token anywhere in a cipher file, even dead code; weak once crypto lands.",
+      "evidence": "HAS_ALG_ID/HAS_KEY_ID test the whole blanked file, not the envelope call span; the script header and ADR-0020 both admit this.",
+      "resolution": "ACCEPTED as a documented limitation. The binding guarantee is the envelope unit test landed with the crypto module, not this tripwire; the gate's role is drift-prevention from day one.",
+      "status": "accepted_documented"
+    },
+    {
+      "id": "F4",
+      "question": "under-engineering",
+      "severity": "nit",
+      "file": "scripts/check-crypto-policy.mjs",
+      "summary": "Old denylist permitted aes-256-ccm (non-GCM AEAD) and separator-less spellings.",
+      "evidence": "FORBIDDEN_CIPHER enumerated cbc|ecb|ctr|cfb|ofb only.",
+      "resolution": "FIXED via the F1 allowlist rewrite (only aes-256-gcm / -gcm-siv pass). Separator-less Node names remain a documented fail-safe limit (Node rejects that form).",
+      "status": "fixed"
+    }
+  ],
+  "minor_notes": [
+    "crypto-policy correctly PASSES aes-256-gcm / aes-256-gcm-siv / Web Crypto AES-GCM and does NOT block sign/verify or Web Crypto ECDSA/RSA-PSS (signatures).",
+    "blankComments is byte-identical to the reference across all three scripts; the known over-blank of // inside a non-URL string literal is pre-existing, shared, fail-safe."
+  ],
+  "grep_battery": [
+    { "cmd": "grep -rn getSession src/", "result": "0 — session-verification passes today; pure drift tripwire." },
+    { "cmd": "grep -rnE 'subtle\\.|createCipheriv' src/", "result": "0 — no crypto yet; crypto-policy + crypto-agility detection proven by fixtures." }
+  ],
+  "mechanical_result": { "check": "check-architecture", "exit": 0, "detail": "0 violations; no src app code changed." },
+  "gates_green_on_branch": ["typecheck", "lint", "check:architecture", "check:adr (20 files)", "check:owasp", "check:security-coverage", "check:csp-pages", "check:auth-provider", "check:bdd", "check:gates (15/15 discriminate)", "check:shape", "unit coverage 100% (117/117 stmts, 92/92 branches)", "3 crypto/auth gates exit 0 on real src", "3 new suites 31/31"],
+  "not_run_locally": ["integration (Docker)", "e2e (browsers)", "mutation-auth", "build"],
+  "verdict": "PASS",
+  "verdict_detail": "After fixes: no boundary/ownership/dependency/error-handling violation. F1 (medium, Web Crypto evasion) fixed in-change with new discrimination fixtures; F2 (ci counts) and F4 (AES allowlist) fixed; F3 accepted as a documented limitation with the real guarantee deferred to the envelope unit test."
+}

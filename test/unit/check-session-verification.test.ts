@@ -1,0 +1,78 @@
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Discrimination test for the session-verification gate (ADR-0019). The gate
+// scans src/ under its working directory, so each case runs the REAL gate as a
+// subprocess with cwd set to a fixture root holding its own src/. It must PASS the
+// verified reads (getUser/getClaims), FAIL an unverified getSession() trust read,
+// honor the documented ignore escape, NOT false-flag getSession in a comment, and
+// FAIL CLOSED on a missing or empty tree. A no-op'd gate turns every FAIL case
+// green, so the mutation gate catches it.
+
+const GATE = join(process.cwd(), "scripts", "check-session-verification.mjs");
+
+let root: string;
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "session-verify-"));
+});
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+function withSrc(body: string): void {
+  mkdirSync(join(root, "src", "infrastructure", "auth"), { recursive: true });
+  writeFileSync(join(root, "src", "infrastructure", "auth", "mw.ts"), body);
+}
+
+function run(): number {
+  try {
+    execFileSync("node", [GATE], { encoding: "utf8", stdio: "pipe", cwd: root });
+    return 0;
+  } catch (e) {
+    return (e as { status?: number }).status ?? 1;
+  }
+}
+
+describe("check-session-verification gate (verified reads only, ADR-0019)", () => {
+  it("passes the verified getUser() read (exit 0)", () => {
+    withSrc(`const { error } = await supabase.auth.getUser();\n`);
+    expect(run()).toBe(0);
+  });
+
+  it("passes the verified getClaims() read (exit 0)", () => {
+    withSrc(`const { data } = await supabase.auth.getClaims();\n`);
+    expect(run()).toBe(0);
+  });
+
+  it("FAILS on an unverified getSession() read (exit 1)", () => {
+    withSrc(`const { data } = await supabase.auth.getSession();\n`);
+    expect(run()).toBe(1);
+  });
+
+  it("honors the // auth-verify:ignore escape on a legitimate read (exit 0)", () => {
+    withSrc(
+      `const { data } = await supabase.auth.getSession(); // auth-verify:ignore=client-only display, not a trust decision\n`,
+    );
+    expect(run()).toBe(0);
+  });
+
+  it("does NOT false-flag getSession inside a comment (exit 0)", () => {
+    withSrc(
+      `// do not call getSession() for trust; use getUser()\n` +
+        `const { error } = await supabase.auth.getUser();\n`,
+    );
+    expect(run()).toBe(0);
+  });
+
+  it("FAILS CLOSED when there is no src tree (exit 2)", () => {
+    expect(run()).toBe(2);
+  });
+
+  it("FAILS CLOSED on an empty src tree (exit 2)", () => {
+    mkdirSync(join(root, "src"), { recursive: true });
+    expect(run()).toBe(2);
+  });
+});
