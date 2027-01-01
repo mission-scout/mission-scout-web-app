@@ -50,6 +50,9 @@ jobs:
       - name: OWASP code lints (jwt alg:none, insecure cookies)
         run: npm run check:owasp
 
+      - name: OWASP security-coverage gate (every surface has an @security scenario)
+        run: npm run check:security-coverage
+
       - name: ADR well-formedness gate
         run: npm run check:adr
 
