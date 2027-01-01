@@ -1,28 +1,28 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 40,
+  "total": 46,
   "byDomain": {
     "auth": 27,
     "health": 3,
     "security": 6,
-    "tenancy": 4
+    "tenancy": 10
   },
   "bySeverity": {
-    "critical": 14,
-    "high": 19,
-    "medium": 4,
+    "critical": 15,
+    "high": 22,
+    "medium": 6,
     "low": 3
   },
   "byCategory": {
     "adverse": 4,
-    "boundary": 8,
+    "boundary": 9,
     "negative": 8,
-    "happy": 12,
-    "permission": 2,
+    "happy": 13,
+    "permission": 3,
     "timeout": 3,
-    "error": 1,
-    "empty-overflow": 1,
-    "edge": 1
+    "error": 2,
+    "empty-overflow": 2,
+    "edge": 2
   },
   "scenarios": [
     {
@@ -527,6 +527,90 @@
       "category": "happy",
       "quality": "security",
       "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "A failure in the organization store is surfaced, not hidden",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-create",
+      "category": "error",
+      "quality": "reliability",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "A signed-in person creates an organization",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-create",
+      "category": "happy",
+      "quality": "functional",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "A signed-out caller cannot create an organization",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "org-create",
+      "category": "permission",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "An empty organization name is refused before any write",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-create",
+      "category": "empty-overflow",
+      "quality": "functional",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "An organization name past the maximum length is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-create",
+      "category": "boundary",
+      "quality": "functional",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "Surrounding whitespace in the name is trimmed before it is stored",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-create",
+      "category": "edge",
+      "quality": "functional",
+      "severity": "medium",
       "status": "covered"
     },
     {
