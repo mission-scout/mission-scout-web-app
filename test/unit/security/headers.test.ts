@@ -21,7 +21,7 @@ function directives(csp: string): Map<string, string> {
 
 describe("buildContentSecurityPolicy (production, strict nonce-based)", () => {
   const nonce = "r4Nd0m-N0nce==";
-  const csp = buildContentSecurityPolicy(nonce, { dev: false });
+  const csp = buildContentSecurityPolicy(nonce, { dev: false, secure: true });
   const d = directives(csp);
 
   it("roots script trust in the per-request nonce with strict-dynamic", () => {
@@ -47,6 +47,9 @@ describe("buildContentSecurityPolicy (production, strict nonce-based)", () => {
   it("allows same-origin assets, data/blob images, and self fonts", () => {
     expect(d.get("img-src")).toBe("'self' blob: data:");
     expect(d.get("font-src")).toBe("'self'");
+  });
+
+  it("upgrades insecure requests on a secure (HTTPS) origin", () => {
     expect(d.has("upgrade-insecure-requests")).toBe(true);
   });
 
@@ -58,14 +61,38 @@ describe("buildContentSecurityPolicy (production, strict nonce-based)", () => {
   });
 
   it("embeds the exact nonce it is given (a fresh nonce changes the policy)", () => {
-    const other = buildContentSecurityPolicy("a-different-nonce", { dev: false });
+    const other = buildContentSecurityPolicy("a-different-nonce", {
+      dev: false,
+      secure: true,
+    });
     expect(csp).not.toBe(other);
     expect(other).toContain("'nonce-a-different-nonce'");
   });
 });
 
+describe("buildContentSecurityPolicy (insecure HTTP origin)", () => {
+  // upgrade-insecure-requests is a secure-origin directive. On plain HTTP (local
+  // dev, CI end-to-end over `next start`) it tells the browser to fetch every
+  // subresource over HTTPS, which on a non-TLS origin just fails to connect and
+  // leaves the page unstyled (WebKit applies it even to localhost). It is omitted
+  // on an insecure origin, while every real protection stays (ADR-0023).
+  const d = directives(buildContentSecurityPolicy("n", { dev: false, secure: false }));
+
+  it("omits upgrade-insecure-requests on an HTTP origin", () => {
+    expect(d.has("upgrade-insecure-requests")).toBe(false);
+  });
+
+  it("keeps every other protection on an HTTP origin", () => {
+    expect(d.get("default-src")).toBe("'self'");
+    expect(d.get("script-src")).toBe("'self' 'nonce-n' 'strict-dynamic'");
+    expect(d.get("style-src")).toBe("'self' 'nonce-n'");
+    expect(d.get("frame-ancestors")).toBe("'none'");
+    expect(d.get("object-src")).toBe("'none'");
+  });
+});
+
 describe("buildContentSecurityPolicy (development only)", () => {
-  const csp = buildContentSecurityPolicy("dev-nonce", { dev: true });
+  const csp = buildContentSecurityPolicy("dev-nonce", { dev: true, secure: false });
   const d = directives(csp);
 
   it("permits eval for React's dev error overlay", () => {

@@ -20,6 +20,16 @@ export const HSTS_ROLLOUT_MAX_AGE_SECONDS = 86_400;
 export interface SecurityPolicyOptions {
   /** True in local development only. Production is always strict. */
   readonly dev: boolean;
+  /** True when the request is served over HTTPS. `upgrade-insecure-requests` is a
+   *  secure-origin directive: on an HTTPS page it catches mixed content, but on a
+   *  plain-HTTP origin (local dev, CI end-to-end over `next start`) it tells the
+   *  browser to fetch every subresource over HTTPS — which on a non-TLS origin just
+   *  fails to connect, leaving the page unstyled. WebKit applies it even to
+   *  localhost (Chromium and Firefox treat localhost as already-secure and skip it),
+   *  so emitting it over HTTP breaks the page in Safari/WebKit specifically. It is
+   *  emitted only when the origin is actually HTTPS. Production is always HTTPS, so
+   *  production always gets it. See repo ADR-0023. */
+  readonly secure: boolean;
 }
 
 /**
@@ -37,7 +47,7 @@ export interface SecurityPolicyOptions {
  */
 export function buildContentSecurityPolicy(
   nonce: string,
-  { dev }: SecurityPolicyOptions,
+  { dev, secure }: SecurityPolicyOptions,
 ): string {
   const scriptSrc = dev
     ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
@@ -46,7 +56,7 @@ export function buildContentSecurityPolicy(
     ? `style-src 'self' 'unsafe-inline'`
     : `style-src 'self' 'nonce-${nonce}'`;
 
-  return [
+  const directives = [
     `default-src 'self'`,
     scriptSrc,
     styleSrc,
@@ -57,8 +67,13 @@ export function buildContentSecurityPolicy(
     `base-uri 'self'`,
     `form-action 'self'`,
     `frame-ancestors 'none'`,
-    `upgrade-insecure-requests`,
-  ].join("; ");
+  ];
+  // Secure-origin only: on HTTP it makes every subresource fail to load (see the
+  // SecurityPolicyOptions.secure note and ADR-0023).
+  if (secure) {
+    directives.push(`upgrade-insecure-requests`);
+  }
+  return directives.join("; ");
 }
 
 /**

@@ -1,15 +1,15 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 51,
+  "total": 53,
   "byDomain": {
     "auth": 27,
     "health": 3,
-    "security": 6,
+    "security": 8,
     "tenancy": 15
   },
   "bySeverity": {
     "critical": 16,
-    "high": 23,
+    "high": 25,
     "medium": 8,
     "low": 4
   },
@@ -17,12 +17,12 @@
     "adverse": 4,
     "boundary": 10,
     "negative": 11,
-    "happy": 14,
+    "happy": 15,
     "permission": 3,
     "timeout": 3,
     "error": 2,
     "empty-overflow": 2,
-    "edge": 2
+    "edge": 3
   },
   "scenarios": [
     {
@@ -443,6 +443,34 @@
       "category": "empty-overflow",
       "quality": "reliability",
       "severity": "low",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "A secure origin force-upgrades any insecure subresource request",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "An HTTP origin does not force-upgrade its subresources",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "edge",
+      "quality": "security",
+      "severity": "high",
       "status": "covered"
     },
     {
