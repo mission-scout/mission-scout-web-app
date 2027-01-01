@@ -127,6 +127,21 @@ describe("tenant data isolation (row-level security)", () => {
     expect(result.roles.map((r) => r.role)).toEqual(["admin"]);
   });
 
+  it("a signed-out (anon) caller cannot create an organization", async () => {
+    // create_organization is granted to `authenticated` only and also raises when
+    // auth.uid() is null, so an anonymous caller is refused and no org is inserted.
+    // This is the database gate the Supabase adapter maps to "not-authenticated".
+    await expect(
+      actingAs({ userId: null, role: "anon" }, (c) =>
+        c.query("select create_organization('Sneaky Org')"),
+      ),
+    ).rejects.toThrow(/permission denied|not authenticated/i);
+    const check = await db.query(
+      "select count(*)::int as n from organizations where name = 'Sneaky Org'",
+    );
+    expect(check.rows[0].n).toBe(0);
+  });
+
   // --- The member/admin write gate: is_org_admin, not merely is_org_member ------
   // These discriminate the role dimension: every write policy uses is_org_admin, so
   // a plain member of an organization is denied, while an admin of it is allowed.

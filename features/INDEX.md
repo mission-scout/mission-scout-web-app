@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**40** scenario(s) total.
+**46** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -42,6 +42,12 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | security | Protect every screen with security headers and a strict content policy | Framing the app is denied on every screen | user | security-headers | boundary | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | No referrer is leaked to an outside site | user | security-headers | boundary | security | medium | covered |
 | security | Protect every screen with security headers and a strict content policy | Transport is pinned to HTTPS and MIME sniffing is refused | user | security-headers | happy | security | high | covered |
+| tenancy | Create an organization | A failure in the organization store is surfaced, not hidden | user | org-create | error | reliability | high | covered |
+| tenancy | Create an organization | A signed-in person creates an organization | user | org-create | happy | functional | high | covered |
+| tenancy | Create an organization | A signed-out caller cannot create an organization | anonymous | org-create | permission | security | critical | covered |
+| tenancy | Create an organization | An empty organization name is refused before any write | user | org-create | empty-overflow | functional | high | covered |
+| tenancy | Create an organization | An organization name past the maximum length is refused | user | org-create | boundary | functional | medium | covered |
+| tenancy | Create an organization | Surrounding whitespace in the name is trimmed before it is stored | user | org-create | edge | functional | medium | covered |
 | tenancy | See only your own organization's data after signing in | A member acts with the role of the organization they act in | member | tenant-active-org | boundary | security | high | covered |
 | tenancy | See only your own organization's data after signing in | A member cannot act in an organization they do not belong to | member | tenant-active-org | permission | security | critical | covered |
 | tenancy | See only your own organization's data after signing in | A member may act in an organization they belong to | member | tenant-active-org | happy | security | high | covered |
