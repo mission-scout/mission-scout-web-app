@@ -127,6 +127,43 @@ describe("tenant data isolation (row-level security)", () => {
     expect(result.roles.map((r) => r.role)).toEqual(["admin"]);
   });
 
+  it("create_organization persists the profile facts it is given (UC29 rich flow)", async () => {
+    const row = await actingAs(
+      { userId: USER_A, role: "authenticated" },
+      async (c) => {
+        await c.query(
+          "select create_organization($1,$2,$3,$4,$5)",
+          ["Org P", "https://p.org", "501(c)(3)", "US", "Texas"],
+        );
+        return (
+          await c.query(
+            "select website, legal_entity, country, region from organizations where name = 'Org P'",
+          )
+        ).rows[0];
+      },
+    );
+    expect(row).toEqual({
+      website: "https://p.org",
+      legal_entity: "501(c)(3)",
+      country: "US",
+      region: "Texas",
+    });
+  });
+
+  it("the database rejects a country that is not a two-letter code (the backstop CHECK)", async () => {
+    await expect(
+      actingAs({ userId: USER_A, role: "authenticated" }, (c) =>
+        c.query("select create_organization($1,$2,$3,$4,$5)", [
+          "Bad Country Org",
+          null,
+          null,
+          "usa",
+          null,
+        ]),
+      ),
+    ).rejects.toThrow(/check constraint|violates/i);
+  });
+
   it("a signed-out (anon) caller cannot create an organization", async () => {
     // create_organization is granted to `authenticated` only and also raises when
     // auth.uid() is null, so an anonymous caller is refused and no org is inserted.

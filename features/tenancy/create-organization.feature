@@ -46,3 +46,50 @@ Feature: Create an organization
     When they create an organization named "Helping Hands"
     Then creating is refused as "not-authenticated"
     And no organization is created
+
+  # ── Profile facts (UC29 rich flow; repo ADR-0021) ───────────────────────────
+  # The optional, recommended facts the create-org screen collects: website, legal
+  # entity, country, region. A blank one is accepted (optional); a non-blank one is
+  # validated and normalized before any write.
+
+  @audience:user @usecase:org-profile @category:happy @quality:functional @severity:high @adr:0021
+  Scenario: A person creates an organization with a full profile, normalized before storage
+    Given a signed-in person and a working organization store
+    When they create an organization with these details:
+      | name         | Helping Hands              |
+      | website      |   https://helpinghands.org |
+      | legal entity | 501(c)(3)                  |
+      | country      | us                         |
+      | region       | California                 |
+    Then the organization "Helping Hands" is created
+    And the stored organization website is "https://helpinghands.org"
+    And the stored organization country is "US"
+
+  @audience:user @usecase:org-profile @category:negative @quality:security @severity:critical @adr:0021 @owasp:Cross_Site_Scripting_Prevention
+  Scenario: A javascript: website is refused so no dangerous scheme is ever stored
+    Given a signed-in person and a working organization store
+    When they create an organization named "Helping Hands" with website "javascript:alert(1)"
+    Then creating is refused as "website-invalid"
+    And the organization store is not called
+
+  @audience:user @usecase:org-profile @category:negative @quality:functional @severity:medium @adr:0021
+  Scenario: A website that is not a web address is refused
+    Given a signed-in person and a working organization store
+    When they create an organization named "Helping Hands" with website "helpinghands.org"
+    Then creating is refused as "website-invalid"
+    And the organization store is not called
+
+  @audience:user @usecase:org-profile @category:negative @quality:functional @severity:medium @adr:0021
+  Scenario: A malformed country code is refused
+    Given a signed-in person and a working organization store
+    When they create an organization named "Helping Hands" in country "usa"
+    Then creating is refused as "country-invalid"
+    And the organization store is not called
+
+  @audience:user @usecase:org-profile @category:boundary @quality:functional @severity:low @adr:0021
+  Scenario: An organization with only the required name is created, leaving the profile empty
+    Given a signed-in person and a working organization store
+    When they create an organization with these details:
+      | name | Helping Hands |
+    Then the organization "Helping Hands" is created
+    And the stored organization has no website

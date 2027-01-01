@@ -1,4 +1,4 @@
-import { Given, When, Then } from "@cucumber/cucumber";
+import { Given, When, Then, DataTable } from "@cucumber/cucumber";
 import assert from "node:assert/strict";
 import { isOk, isErr, ok, err, type Result } from "@/domain/result";
 import {
@@ -10,22 +10,29 @@ import type {
   TenancyGateway,
   TenancyGatewayError,
 } from "@/application/tenancy/gateway";
-import type { OrganizationName } from "@/domain/tenancy/organization";
+import type { OrganizationProfile } from "@/domain/tenancy/organization";
 
 // A fake TenancyGateway standing in for the Supabase create_organization RPC. A
-// working store echoes the already-validated, trimmed name with a fresh id, exactly
-// as the RPC returns the inserted row; a failing or signed-out store returns the
-// mapped error. It records whether it was reached, so a scenario can assert the
-// use-case refused the name BEFORE any write.
+// working store echoes the already-validated, normalized profile with a fresh id,
+// exactly as the RPC returns the inserted row; a failing or signed-out store returns
+// the mapped error. It records whether it was reached, so a scenario can assert the
+// use-case refused the input BEFORE any write.
 class ScenarioGateway implements TenancyGateway {
   public calls = 0;
-  constructor(private readonly result: Result<Organization, TenancyGatewayError>) {}
+  constructor(private readonly id: string | Result<never, TenancyGatewayError>) {}
   async createOrganization(
-    name: OrganizationName,
+    profile: OrganizationProfile,
   ): Promise<Result<Organization, TenancyGatewayError>> {
     this.calls += 1;
-    if (this.result.ok) return ok({ id: this.result.value.id, name });
-    return this.result;
+    if (typeof this.id !== "string") return this.id;
+    return ok({
+      id: this.id,
+      name: profile.name,
+      website: profile.website,
+      legalEntity: profile.legalEntity,
+      country: profile.country,
+      region: profile.region,
+    });
   }
 }
 
@@ -35,7 +42,7 @@ let gateway: ScenarioGateway;
 let outcome: Result<Organization, CreateOrganizationError> | undefined;
 
 Given("a signed-in person and a working organization store", () => {
-  gateway = new ScenarioGateway(ok({ id: "org-new", name: "" }));
+  gateway = new ScenarioGateway("org-new");
   outcome = undefined;
 });
 
@@ -50,22 +57,70 @@ Given("a signed-out caller", () => {
 });
 
 When("they create an organization named {string}", async (name: string) => {
-  outcome = await new OrganizationService(gateway).createOrganization(name);
+  outcome = await new OrganizationService(gateway).createOrganization({ name });
 });
 
 When(
   "they create an organization whose name is {int} characters long",
   async (length: number) => {
-    outcome = await new OrganizationService(gateway).createOrganization(
-      "a".repeat(length),
-    );
+    outcome = await new OrganizationService(gateway).createOrganization({
+      name: "a".repeat(length),
+    });
   },
 );
+
+When(
+  "they create an organization named {string} with website {string}",
+  async (name: string, website: string) => {
+    outcome = await new OrganizationService(gateway).createOrganization({
+      name,
+      website,
+    });
+  },
+);
+
+When(
+  "they create an organization named {string} in country {string}",
+  async (name: string, country: string) => {
+    outcome = await new OrganizationService(gateway).createOrganization({
+      name,
+      country,
+    });
+  },
+);
+
+// A vertical (field | value) table of create-org details. A missing field is simply
+// absent (optional), so only the rows present are sent.
+When("they create an organization with these details:", async (table: DataTable) => {
+  const row = table.rowsHash();
+  outcome = await new OrganizationService(gateway).createOrganization({
+    name: row.name,
+    website: row.website,
+    legalEntity: row["legal entity"],
+    country: row.country,
+    region: row.region,
+  });
+});
 
 Then("the organization {string} is created", (name: string) => {
   assert.ok(outcome && isOk(outcome), "expected the organization to be created");
   assert.equal(outcome.value.name, name);
   assert.equal(gateway.calls, 1);
+});
+
+Then("the stored organization website is {string}", (website: string) => {
+  assert.ok(outcome && isOk(outcome), "expected the organization to be created");
+  assert.equal(outcome.value.website, website);
+});
+
+Then("the stored organization country is {string}", (country: string) => {
+  assert.ok(outcome && isOk(outcome), "expected the organization to be created");
+  assert.equal(outcome.value.country, country);
+});
+
+Then("the stored organization has no website", () => {
+  assert.ok(outcome && isOk(outcome), "expected the organization to be created");
+  assert.equal(outcome.value.website, null);
 });
 
 Then("creating is refused as {string}", (reason: string) => {

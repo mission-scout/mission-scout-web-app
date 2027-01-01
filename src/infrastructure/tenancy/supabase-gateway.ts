@@ -4,7 +4,7 @@ import type {
   TenancyGateway,
   TenancyGatewayError,
 } from "@/application/tenancy/gateway";
-import type { OrganizationName } from "@/domain/tenancy/organization";
+import type { OrganizationProfile } from "@/domain/tenancy/organization";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Infrastructure: the Supabase adapter implementing the application's TenancyGateway
@@ -29,6 +29,15 @@ const NOT_AUTHENTICATED_CODES: ReadonlySet<string> = new Set(["28000", "42501"])
 interface OrganizationRow {
   readonly id: string;
   readonly name: string;
+  readonly website: string | null;
+  readonly legal_entity: string | null;
+  readonly country: string | null;
+  readonly region: string | null;
+}
+
+/** A nullable text column is either a string or null; anything else is treated as null. */
+function nullableText(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
 }
 
 function toOrganization(value: unknown): Organization | null {
@@ -39,17 +48,28 @@ function toOrganization(value: unknown): Organization | null {
   if (!row || typeof row.id !== "string" || typeof row.name !== "string") {
     return null;
   }
-  return { id: row.id, name: row.name };
+  return {
+    id: row.id,
+    name: row.name,
+    website: nullableText(row.website),
+    legalEntity: nullableText(row.legal_entity),
+    country: nullableText(row.country),
+    region: nullableText(row.region),
+  };
 }
 
 export class SupabaseTenancyGateway implements TenancyGateway {
   constructor(private readonly client: SupabaseClient) {}
 
   async createOrganization(
-    name: OrganizationName,
+    profile: OrganizationProfile,
   ): Promise<Result<Organization, TenancyGatewayError>> {
     const { data, error } = await this.client.rpc("create_organization", {
-      p_name: name,
+      p_name: profile.name,
+      p_website: profile.website,
+      p_legal_entity: profile.legalEntity,
+      p_country: profile.country,
+      p_region: profile.region,
     });
     if (error) {
       return err(

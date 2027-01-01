@@ -1,0 +1,43 @@
+{
+  "timestamp": "20270101T215500Z",
+  "change_ref": "feat/create-org",
+  "reviewer": "judge-arch (fresh-context subagent, general-purpose)",
+  "standard": ["docs/adr/0002", "docs/adr/0004", "docs/adr/0013", "docs/adr/0016", "docs/adr/0021", "CLAUDE.md four questions"],
+  "scope": {
+    "note": "UC29 rich-flow backend: optional organization profile fields (website, legal_entity, country, region). Uncommitted working tree on feat/create-org.",
+    "files_changed": 16,
+    "code_files_explicit": [
+      "src/domain/tenancy/organization.ts",
+      "src/application/tenancy/service.ts",
+      "src/application/tenancy/gateway.ts",
+      "src/infrastructure/tenancy/supabase-gateway.ts",
+      "src/app/org/route.ts",
+      "supabase/migrations/20270101000001_organization_profile.sql"
+    ],
+    "grouped": "test/unit/tenancy/{organization,service,supabase-gateway}.test.ts, test/integration/tenancy-rls.test.ts, features/tenancy/create-organization.feature, features/steps/create-organization.steps.ts, features/INDEX.md, features/bdd-index.json, docs/adr/0021-organization-profile-fields.md, features/bdd-coverage-log/20270101T140000Z-uc29-org-profile.md"
+  },
+  "matrix_summary": {
+    "note": "Per code file x 4 questions (boundary, ownership, dependency, error-handling). Every cell observed clean; test/doc files grouped. Grep battery run on the domain file.",
+    "src/domain/tenancy/organization.ts": { "boundary": "cleared (pure validators, ADR-0021 option 1)", "ownership": "n/a (no writes)", "dependency": "cleared (grep: only @/domain/result)", "error-handling": "cleared (try/catch around new URL reports via err('website-invalid'); length checked before parse)" },
+    "src/application/tenancy/service.ts": { "boundary": "cleared", "ownership": "cleared (writes only via gateway port)", "dependency": "cleared (domain + port types only)", "error-handling": "cleared (isErr short-circuits before gateway; failures returned as values)" },
+    "src/application/tenancy/gateway.ts": { "boundary": "cleared", "ownership": "n/a (contract only)", "dependency": "cleared (type-only domain import)", "error-handling": "n/a (doc reaffirms never-throws/fail-closed)" },
+    "src/infrastructure/tenancy/supabase-gateway.ts": { "boundary": "cleared (thin adapter)", "ownership": "cleared (single write path = create_organization RPC)", "dependency": "cleared (Supabase belongs in infrastructure)", "error-handling": "cleared (nullableText coerces defensively; error mapping unchanged; no swallow)" },
+    "src/app/org/route.ts": { "boundary": "cleared (field() only reads FormData to string; validation deferred to domain)", "ownership": "cleared (writes only via service)", "dependency": "cleared (next/server at the edge; plain strings inward)", "error-handling": "cleared (isErr -> redirect with code; never a 500)" },
+    "supabase/migrations/20270101000001_organization_profile.sql": { "boundary": "n/a", "ownership": "cleared (create_organization remains the ONLY production writer of organizations)", "dependency": "n/a", "error-handling": "cleared (in-body 28000 on null auth.uid(); grants re-established)" }
+  },
+  "grep_battery": {
+    "domain_purity": "rg -n -i '\\b(request|response|session|cookie|next/|react|supabase|fetch)\\b' src/domain/tenancy/organization.ts -> no matches (exit 1)",
+    "single_writer": "rg for .rpc( / 'insert into organizations' -> sole production caller is the adapter RPC; other inserts are the RPC body and test fixtures"
+  },
+  "findings": [],
+  "minor_notes": [
+    "N1: validateWebsite uses an http(s) allowlist, so data: is blocked by exclusion though only javascript:/ftp: have explicit unit tests (allowlist > denylist). Documented in ADR-0021.",
+    "N2: validateCountry checks the ISO-3166 alpha-2 shape, not list membership ('ZZ' passes the domain); the UI's curated list is the membership gate. Disclosed as an adequacy limit in ADR-0021 and the coverage log."
+  ],
+  "mechanical_gate": {
+    "check_architecture": "exit 0 — OK, 0 violations across 24 governed files (re-run by the reviewer)",
+    "typecheck": "exit 0 (re-run by the reviewer)",
+    "note": "The reviewer did not re-run the test/coverage suites; this session ran them before the review: typecheck OK, 249 unit tests (100% on new domain code), 51 BDD scenarios, check:bdd + check:owasp + check:security-coverage + check:adr + check:csp-pages + lint all green."
+  },
+  "verdict": "PASS"
+}

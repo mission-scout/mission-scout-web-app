@@ -6,8 +6,9 @@
 
 import { isErr, type Result } from "@/domain/result";
 import {
-  validateOrganizationName,
-  type OrgNameError,
+  validateOrganizationProfile,
+  type OrganizationProfileInput,
+  type OrgProfileError,
 } from "@/domain/tenancy/organization";
 import type {
   Organization,
@@ -15,22 +16,23 @@ import type {
   TenancyGatewayError,
 } from "@/application/tenancy/gateway";
 
-/** Creating an organization fails either at name validation or at the gateway. */
-export type CreateOrganizationError = OrgNameError | TenancyGatewayError;
+/** Creating an organization fails either at input validation or at the gateway. */
+export type CreateOrganizationError = OrgProfileError | TenancyGatewayError;
 
 export class OrganizationService {
   constructor(private readonly gateway: TenancyGateway) {}
 
   /**
-   * Validate the proposed name, then create the organization. A validation failure
+   * Validate and normalize the create-org input (required name plus the optional
+   * profile facts), then create the organization. A validation failure
    * short-circuits before the gateway is touched; a gateway failure is returned as
    * a value. The creator becomes the organization's admin (enforced in the RPC).
    */
   async createOrganization(
-    rawName: string,
+    input: OrganizationProfileInput,
   ): Promise<Result<Organization, CreateOrganizationError>> {
-    const name = validateOrganizationName(rawName);
-    if (isErr(name)) return name;
-    return this.gateway.createOrganization(name.value);
+    const profile = validateOrganizationProfile(input);
+    if (isErr(profile)) return profile;
+    return this.gateway.createOrganization(profile.value);
   }
 }

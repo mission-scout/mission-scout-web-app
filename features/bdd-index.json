@@ -1,23 +1,23 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 46,
+  "total": 51,
   "byDomain": {
     "auth": 27,
     "health": 3,
     "security": 6,
-    "tenancy": 10
+    "tenancy": 15
   },
   "bySeverity": {
-    "critical": 15,
-    "high": 22,
-    "medium": 6,
-    "low": 3
+    "critical": 16,
+    "high": 23,
+    "medium": 8,
+    "low": 4
   },
   "byCategory": {
     "adverse": 4,
-    "boundary": 9,
-    "negative": 8,
-    "happy": 13,
+    "boundary": 10,
+    "negative": 11,
+    "happy": 14,
     "permission": 3,
     "timeout": 3,
     "error": 2,
@@ -547,6 +547,48 @@
       "domain": "tenancy",
       "feature": "Create an organization",
       "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "A javascript: website is refused so no dangerous scheme is ever stored",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-profile",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "A malformed country code is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-profile",
+      "category": "negative",
+      "quality": "functional",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "A person creates an organization with a full profile, normalized before storage",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-profile",
+      "category": "happy",
+      "quality": "functional",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
       "scenario": "A signed-in person creates an organization",
       "audiences": [
         "user"
@@ -575,6 +617,20 @@
       "domain": "tenancy",
       "feature": "Create an organization",
       "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "A website that is not a web address is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-profile",
+      "category": "negative",
+      "quality": "functional",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
       "scenario": "An empty organization name is refused before any write",
       "audiences": [
         "user"
@@ -597,6 +653,20 @@
       "category": "boundary",
       "quality": "functional",
       "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Create an organization",
+      "featureFile": "features/tenancy/create-organization.feature",
+      "scenario": "An organization with only the required name is created, leaving the profile empty",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "org-profile",
+      "category": "boundary",
+      "quality": "functional",
+      "severity": "low",
       "status": "covered"
     },
     {
