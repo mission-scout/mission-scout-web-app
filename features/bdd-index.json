@@ -1,26 +1,28 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 34,
+  "total": 40,
   "byDomain": {
     "auth": 27,
     "health": 3,
+    "security": 6,
     "tenancy": 4
   },
   "bySeverity": {
-    "critical": 12,
-    "high": 17,
-    "medium": 3,
-    "low": 2
+    "critical": 14,
+    "high": 19,
+    "medium": 4,
+    "low": 3
   },
   "byCategory": {
     "adverse": 4,
-    "boundary": 6,
-    "negative": 7,
-    "happy": 10,
+    "boundary": 8,
+    "negative": 8,
+    "happy": 12,
     "permission": 2,
     "timeout": 3,
     "error": 1,
-    "empty-overflow": 1
+    "empty-overflow": 1,
+    "edge": 1
   },
   "scenarios": [
     {
@@ -441,6 +443,90 @@
       "category": "empty-overflow",
       "quality": "reliability",
       "severity": "low",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "An inline script without the nonce is not allowed to run",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "Development relaxes only what the local tooling needs",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "edge",
+      "quality": "security",
+      "severity": "low",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "Every screen carries a strict nonce-based content security policy",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "happy",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "Framing the app is denied on every screen",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "No referrer is leaked to an outside site",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "Transport is pinned to HTTPS and MIME sniffing is refused",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
       "status": "covered"
     },
     {

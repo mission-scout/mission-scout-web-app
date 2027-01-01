@@ -1,0 +1,103 @@
+import { describe, it, expect } from "vitest";
+import {
+  buildContentSecurityPolicy,
+  staticSecurityHeaders,
+  HSTS_ROLLOUT_MAX_AGE_SECONDS,
+} from "@/domain/security/headers";
+
+// Parse a CSP string into a directive -> sources map so assertions target the
+// exact directive, not a substring that could match the wrong place.
+function directives(csp: string): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const part of csp.split(";")) {
+    const trimmed = part.trim();
+    if (trimmed === "") continue;
+    const space = trimmed.indexOf(" ");
+    if (space === -1) map.set(trimmed, "");
+    else map.set(trimmed.slice(0, space), trimmed.slice(space + 1));
+  }
+  return map;
+}
+
+describe("buildContentSecurityPolicy (production, strict nonce-based)", () => {
+  const nonce = "r4Nd0m-N0nce==";
+  const csp = buildContentSecurityPolicy(nonce, { dev: false });
+  const d = directives(csp);
+
+  it("roots script trust in the per-request nonce with strict-dynamic", () => {
+    expect(d.get("script-src")).toBe(`'self' 'nonce-${nonce}' 'strict-dynamic'`);
+  });
+
+  it("nonces inline styles", () => {
+    expect(d.get("style-src")).toBe(`'self' 'nonce-${nonce}'`);
+  });
+
+  it("denies framing and plugins", () => {
+    expect(d.get("frame-ancestors")).toBe("'none'");
+    expect(d.get("object-src")).toBe("'none'");
+  });
+
+  it("keeps the default restrictive and talks to no outside origin", () => {
+    expect(d.get("default-src")).toBe("'self'");
+    expect(d.get("connect-src")).toBe("'self'");
+    expect(d.get("form-action")).toBe("'self'");
+    expect(d.get("base-uri")).toBe("'self'");
+  });
+
+  it("allows same-origin assets, data/blob images, and self fonts", () => {
+    expect(d.get("img-src")).toBe("'self' blob: data:");
+    expect(d.get("font-src")).toBe("'self'");
+    expect(d.has("upgrade-insecure-requests")).toBe(true);
+  });
+
+  // ADR-0044 confirmation: the production policy carries NO unsafe-inline and NO
+  // unsafe-eval anywhere. This is the line that makes the CSP a real backstop.
+  it("contains no unsafe-inline or unsafe-eval", () => {
+    expect(csp).not.toContain("unsafe-inline");
+    expect(csp).not.toContain("unsafe-eval");
+  });
+
+  it("embeds the exact nonce it is given (a fresh nonce changes the policy)", () => {
+    const other = buildContentSecurityPolicy("a-different-nonce", { dev: false });
+    expect(csp).not.toBe(other);
+    expect(other).toContain("'nonce-a-different-nonce'");
+  });
+});
+
+describe("buildContentSecurityPolicy (development only)", () => {
+  const csp = buildContentSecurityPolicy("dev-nonce", { dev: true });
+  const d = directives(csp);
+
+  it("permits eval for React's dev error overlay", () => {
+    expect(d.get("script-src")).toContain("'unsafe-eval'");
+    expect(d.get("script-src")).toContain("'nonce-dev-nonce'");
+  });
+
+  it("permits inline styles for fast refresh", () => {
+    expect(d.get("style-src")).toBe("'self' 'unsafe-inline'");
+  });
+});
+
+describe("staticSecurityHeaders", () => {
+  it("denies framing, leaks no referrer, and forbids MIME sniffing", () => {
+    const h = staticSecurityHeaders();
+    expect(h["X-Frame-Options"]).toBe("DENY");
+    expect(h["Referrer-Policy"]).toBe("no-referrer");
+    expect(h["X-Content-Type-Options"]).toBe("nosniff");
+  });
+
+  it("sends the short rollout HSTS max-age by default", () => {
+    expect(HSTS_ROLLOUT_MAX_AGE_SECONDS).toBe(86_400);
+    expect(staticSecurityHeaders()["Strict-Transport-Security"]).toBe(
+      "max-age=86400; includeSubDomains",
+    );
+  });
+
+  it("uses an explicit HSTS max-age when one is given", () => {
+    expect(
+      staticSecurityHeaders({ hstsMaxAgeSeconds: 63_072_000 })[
+        "Strict-Transport-Security"
+      ],
+    ).toBe("max-age=63072000; includeSubDomains");
+  });
+});

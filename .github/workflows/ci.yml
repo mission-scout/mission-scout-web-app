@@ -59,6 +59,9 @@ jobs:
       - name: ADR well-formedness gate
         run: npm run check:adr
 
+      - name: CSP dynamic-page gate (every page is a blocking route, ADR-0014)
+        run: npm run check:csp-pages
+
       - name: Mutation gate (every check discriminates)
         run: npm run check:gates
 

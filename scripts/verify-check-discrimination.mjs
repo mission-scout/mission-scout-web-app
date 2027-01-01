@@ -34,6 +34,10 @@ const REGISTRY = [
   { check: "scripts/check-security-coverage.mjs", test: "test/unit/check-security-coverage.test.ts" },
   { check: "scripts/check-auth-provider.mjs", test: "test/unit/check-auth-provider.test.ts" },
   { check: "scripts/check-adr.mjs", test: "test/unit/check-adr.test.ts" },
+  {
+    check: "scripts/check-csp-dynamic-pages.mjs",
+    test: "test/unit/check-csp-dynamic-pages.test.ts",
+  },
 ];
 
 const NOOP = "#!/usr/bin/env node\n// temporary no-op (verify-check-discrimination)\nprocess.exit(0);\n";

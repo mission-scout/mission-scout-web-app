@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**34** scenario(s) total.
+**40** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,12 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | health | System health summary | A dependency that is down reports degraded | internal | health-summary | error | reliability | high | covered |
 | health | System health summary | All dependencies up reports ok | internal | health-summary | happy | reliability | high | covered |
 | health | System health summary | No dependency checks reports ok | internal | health-summary | empty-overflow | reliability | low | covered |
+| security | Protect every screen with security headers and a strict content policy | An inline script without the nonce is not allowed to run | user | security-headers | negative | security | critical | covered |
+| security | Protect every screen with security headers and a strict content policy | Development relaxes only what the local tooling needs | user | security-headers | edge | security | low | covered |
+| security | Protect every screen with security headers and a strict content policy | Every screen carries a strict nonce-based content security policy | user | security-headers | happy | security | critical | covered |
+| security | Protect every screen with security headers and a strict content policy | Framing the app is denied on every screen | user | security-headers | boundary | security | high | covered |
+| security | Protect every screen with security headers and a strict content policy | No referrer is leaked to an outside site | user | security-headers | boundary | security | medium | covered |
+| security | Protect every screen with security headers and a strict content policy | Transport is pinned to HTTPS and MIME sniffing is refused | user | security-headers | happy | security | high | covered |
 | tenancy | See only your own organization's data after signing in | A member acts with the role of the organization they act in | member | tenant-active-org | boundary | security | high | covered |
 | tenancy | See only your own organization's data after signing in | A member cannot act in an organization they do not belong to | member | tenant-active-org | permission | security | critical | covered |
 | tenancy | See only your own organization's data after signing in | A member may act in an organization they belong to | member | tenant-active-org | happy | security | high | covered |
