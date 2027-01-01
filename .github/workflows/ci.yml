@@ -53,6 +53,9 @@ jobs:
       - name: OWASP security-coverage gate (every surface has an @security scenario)
         run: npm run check:security-coverage
 
+      - name: Auth-provider drift gate (Google-only, ADR-0004)
+        run: npm run check:auth-provider
+
       - name: ADR well-formedness gate
         run: npm run check:adr
 

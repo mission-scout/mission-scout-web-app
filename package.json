@@ -21,6 +21,7 @@
     "check:shape": "node scripts/check-test-shape.mjs",
     "check:owasp": "node scripts/check-owasp-lints.mjs src",
     "check:security-coverage": "node scripts/check-security-coverage.mjs --config scripts/security-coverage.config.json src",
+    "check:auth-provider": "node scripts/check-auth-provider.mjs",
     "check:adr": "node scripts/check-adr.mjs docs/adr",
     "check:gates": "node scripts/verify-check-discrimination.mjs"
   },
