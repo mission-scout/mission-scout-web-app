@@ -52,6 +52,13 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   }
 
   const dev = process.env.NODE_ENV === "development";
+  // Is this request actually on HTTPS? Behind Vercel's edge the origin protocol is
+  // carried in x-forwarded-proto; direct connections expose it on the URL. Drives
+  // the secure-origin-only CSP directive (upgrade-insecure-requests) so an HTTP
+  // origin (local dev, CI e2e) is not told to upgrade its subresources to HTTPS.
+  const secure =
+    request.headers.get("x-forwarded-proto") === "https" ||
+    request.nextUrl.protocol === "https:";
 
   // The nonce CSP needs the renderer to see the policy in the REQUEST headers, so
   // Next.js can extract the nonce and apply it to its scripts. Skipped on prefetch.
@@ -59,7 +66,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   let extraRequestHeaders: Record<string, string> | undefined;
   if (!isPrefetch(request)) {
     const nonce = generateNonce();
-    csp = buildContentSecurityPolicy(nonce, { dev });
+    csp = buildContentSecurityPolicy(nonce, { dev, secure });
     // Next derives the nonce from the CSP request header itself; x-nonce is the
     // documented passthrough a Server Component can read (via headers()) to nonce an
     // app-authored <Script> — forward-looking convention, no consumer yet.

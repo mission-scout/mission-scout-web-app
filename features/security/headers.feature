@@ -36,6 +36,17 @@ Feature: Protect every screen with security headers and a strict content policy
     Then strict transport security is sent
     And content type sniffing is refused
 
+  @audience:user @usecase:security-headers @category:happy @severity:high @adr:0023 @owasp:Content_Security_Policy
+  Scenario: A secure origin force-upgrades any insecure subresource request
+    Given the security policy is built for a production response
+    Then insecure requests are force-upgraded to HTTPS
+
+  @audience:user @usecase:security-headers @category:edge @severity:high @adr:0023 @owasp:Content_Security_Policy
+  Scenario: An HTTP origin does not force-upgrade its subresources
+    Given the security policy is built for an insecure HTTP response
+    Then insecure requests are not force-upgraded
+    And every other protection is still present
+
   @audience:user @usecase:security-headers @category:edge @severity:low @adr:0044 @owasp:Content_Security_Policy
   Scenario: Development relaxes only what the local tooling needs
     Given the security policy is built for local development

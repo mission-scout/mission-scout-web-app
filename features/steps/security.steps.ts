@@ -23,12 +23,19 @@ function directive(csp: string, name: string): string | undefined {
 }
 
 Given("the security policy is built for a production response", () => {
-  policy = buildContentSecurityPolicy(NONCE, { dev: false });
+  // Production is served over HTTPS.
+  policy = buildContentSecurityPolicy(NONCE, { dev: false, secure: true });
   headers = staticSecurityHeaders();
 });
 
 Given("the security policy is built for local development", () => {
-  policy = buildContentSecurityPolicy(NONCE, { dev: true });
+  // Local development is served over plain HTTP.
+  policy = buildContentSecurityPolicy(NONCE, { dev: true, secure: false });
+  headers = staticSecurityHeaders();
+});
+
+Given("the security policy is built for an insecure HTTP response", () => {
+  policy = buildContentSecurityPolicy(NONCE, { dev: false, secure: false });
   headers = staticSecurityHeaders();
 });
 
@@ -75,7 +82,31 @@ Then("eval is permitted for the development error overlay", () => {
 });
 
 Then("the production policy still allows no inline or eval script", () => {
-  const prod = buildContentSecurityPolicy(NONCE, { dev: false });
+  const prod = buildContentSecurityPolicy(NONCE, { dev: false, secure: true });
   assert.ok(!prod.includes("unsafe-inline"), "prod allows no unsafe-inline");
   assert.ok(!prod.includes("unsafe-eval"), "prod allows no unsafe-eval");
+});
+
+Then("insecure requests are force-upgraded to HTTPS", () => {
+  assert.notEqual(
+    directive(policy, "upgrade-insecure-requests"),
+    undefined,
+    "a secure origin must carry upgrade-insecure-requests",
+  );
+});
+
+Then("insecure requests are not force-upgraded", () => {
+  assert.equal(
+    directive(policy, "upgrade-insecure-requests"),
+    undefined,
+    "an HTTP origin must not carry upgrade-insecure-requests",
+  );
+});
+
+Then("every other protection is still present", () => {
+  assert.equal(directive(policy, "default-src"), "'self'");
+  assert.equal(directive(policy, "frame-ancestors"), "'none'");
+  assert.equal(directive(policy, "object-src"), "'none'");
+  const scriptSrc = directive(policy, "script-src") ?? "";
+  assert.ok(scriptSrc.includes(`'nonce-${NONCE}'`), "script-src must carry the nonce");
 });

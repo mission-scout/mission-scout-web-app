@@ -172,6 +172,14 @@
     font-size: 125%; /* 1rem = 20px; relative to the browser default so zoom and user font-size settings still scale */
     @apply font-sans;
   }
+  /* WebKit/Safari keeps the native control box on a <select> unless -webkit-appearance
+     is explicitly none, ignoring width/height/padding — which breaks WCAG 2.2
+     target-size. Tailwind's `appearance-none` emits only the unprefixed property, so
+     set the prefixed form here, reliably, for our styled selects. See ADR-0022. */
+  select[data-slot="select"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
   body {
     @apply bg-background text-foreground;
     font-size: var(--text-body);
