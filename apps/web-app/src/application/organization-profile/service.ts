@@ -28,7 +28,9 @@ import {
 } from "@/domain/organization-profile/uploaded-file";
 import {
   validateProposedFact,
+  reviewedStatus,
   type ProposedFact,
+  type FactReviewDecision,
 } from "@/domain/organization-profile/profile-fact";
 import {
   computeReadinessGaps,
@@ -41,6 +43,7 @@ import type {
 import type {
   ProfileFactsGateway,
   ProfileFactsGatewayError,
+  ReviewFactError,
   StoredFact,
 } from "@/application/organization-profile/gateway";
 
@@ -177,5 +180,20 @@ export class OrganizationProfileService {
     if (isErr(all)) return all;
     const gaps = computeReadinessGaps(presentFacetKeys(all.value));
     return ok({ facts: all.value, gaps });
+  }
+
+  /**
+   * Apply a member's review decision to one draft fact (UC79): confirm keeps it, reject
+   * discards it. The domain owns which status a decision means (reviewedStatus); the
+   * store applies it as an atomic, once-only conditional update on a draft, so nothing is
+   * confirmed without the member's review and a fact already reviewed cannot be flipped.
+   * No value is edited here — review is the keep/discard decision over what was proposed.
+   */
+  async reviewFact(
+    orgId: string,
+    factId: string,
+    decision: FactReviewDecision,
+  ): Promise<Result<StoredFact, ReviewFactError>> {
+    return this.facts.reviewFact(orgId, factId, reviewedStatus(decision));
   }
 }

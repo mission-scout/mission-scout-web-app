@@ -4,6 +4,8 @@ import { OrganizationProfileService } from "@/application/organization-profile/s
 import type {
   ProfileFactsGateway,
   ProfileFactsGatewayError,
+  ReviewFactError,
+  ReviewedFactStatus,
   StoredFact,
 } from "@/application/organization-profile/gateway";
 import type {
@@ -19,6 +21,7 @@ class FakeFactsGateway implements ProfileFactsGateway {
   readonly stored: StoredFact[] = [];
   proposeError: ProfileFactsGatewayError | null = null;
   listError: ProfileFactsGatewayError | null = null;
+  reviewError: ReviewFactError | null = null;
   private seq = 0;
 
   async proposeFacts(
@@ -45,6 +48,22 @@ class FakeFactsGateway implements ProfileFactsGateway {
   ): Promise<Result<readonly StoredFact[], ProfileFactsGatewayError>> {
     if (this.listError) return err(this.listError);
     return ok(this.stored.filter((f) => f.orgId === orgId));
+  }
+
+  async reviewFact(
+    orgId: string,
+    factId: string,
+    status: ReviewedFactStatus,
+  ): Promise<Result<StoredFact, ReviewFactError>> {
+    if (this.reviewError) return err(this.reviewError);
+    // Mirror the adapter's atomic rule: only a DRAFT of this org with this id reviews.
+    const i = this.stored.findIndex(
+      (f) => f.id === factId && f.orgId === orgId && f.status === "draft",
+    );
+    if (i === -1) return err("not-reviewable");
+    const reviewed: StoredFact = { ...this.stored[i], status };
+    this.stored[i] = reviewed;
+    return ok(reviewed);
   }
 }
 
@@ -271,5 +290,80 @@ describe("OrganizationProfileService.getProfile", () => {
     const service = new OrganizationProfileService(facts, new FakeExtractor(ok([])));
     const result = await service.getProfile("org-1");
     expect(isErr(result) && result.error).toBe("not-authenticated");
+  });
+});
+
+describe("OrganizationProfileService.reviewFact", () => {
+  function draftIn(facts: FakeFactsGateway, id: string, orgId = "org-1"): void {
+    facts.stored.push({
+      id,
+      orgId,
+      facetKey: "mission_statement",
+      value: "To teach youth through the arts.",
+      source: "https://riverbendarts.org/about",
+      confidence: "high",
+      status: "draft",
+      createdAt: "2027-01-02T00:00:00Z",
+    });
+  }
+
+  it("confirm moves a draft to confirmed", async () => {
+    const facts = new FakeFactsGateway();
+    draftIn(facts, "f1");
+    const service = new OrganizationProfileService(facts, new FakeExtractor(ok([])));
+
+    const result = await service.reviewFact("org-1", "f1", "confirm");
+
+    expect(isOk(result) && result.value.status).toBe("confirmed");
+    expect(facts.stored[0].status).toBe("confirmed");
+  });
+
+  it("reject moves a draft to rejected", async () => {
+    const facts = new FakeFactsGateway();
+    draftIn(facts, "f1");
+    const service = new OrganizationProfileService(facts, new FakeExtractor(ok([])));
+
+    const result = await service.reviewFact("org-1", "f1", "reject");
+
+    expect(isOk(result) && result.value.status).toBe("rejected");
+    expect(facts.stored[0].status).toBe("rejected");
+  });
+
+  it("an already-reviewed fact is not reviewable again (once-only)", async () => {
+    const facts = new FakeFactsGateway();
+    draftIn(facts, "f1");
+    const service = new OrganizationProfileService(facts, new FakeExtractor(ok([])));
+    await service.reviewFact("org-1", "f1", "confirm");
+
+    const again = await service.reviewFact("org-1", "f1", "reject");
+
+    expect(isErr(again) && again.error).toBe("not-reviewable");
+    // The first decision stands; a second review cannot flip it.
+    expect(facts.stored[0].status).toBe("confirmed");
+  });
+
+  it("an unknown fact id is not reviewable", async () => {
+    const facts = new FakeFactsGateway();
+    const service = new OrganizationProfileService(facts, new FakeExtractor(ok([])));
+    const result = await service.reviewFact("org-1", "missing", "confirm");
+    expect(isErr(result) && result.error).toBe("not-reviewable");
+  });
+
+  it("a draft of another organization is not reviewable (tenant isolation)", async () => {
+    const facts = new FakeFactsGateway();
+    draftIn(facts, "f1", "org-2");
+    const service = new OrganizationProfileService(facts, new FakeExtractor(ok([])));
+    const result = await service.reviewFact("org-1", "f1", "confirm");
+    expect(isErr(result) && result.error).toBe("not-reviewable");
+    expect(facts.stored[0].status).toBe("draft");
+  });
+
+  it("propagates a gateway failure", async () => {
+    const facts = new FakeFactsGateway();
+    draftIn(facts, "f1");
+    facts.reviewError = "failed";
+    const service = new OrganizationProfileService(facts, new FakeExtractor(ok([])));
+    const result = await service.reviewFact("org-1", "f1", "confirm");
+    expect(isErr(result) && result.error).toBe("failed");
   });
 });

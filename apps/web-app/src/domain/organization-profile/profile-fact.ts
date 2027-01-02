@@ -22,6 +22,46 @@ export const CONFIDENCE_LEVELS: readonly Confidence[] = [
 /** The review lifecycle of a fact. A proposed fact starts as "draft" (UC78/UC79). */
 export type FactStatus = "draft" | "confirmed" | "rejected";
 
+/** The terminal statuses a review moves a draft fact to (never back to "draft"). */
+export type ReviewedFactStatus = Exclude<FactStatus, "draft">;
+
+/**
+ * A member's review decision on a proposed draft fact (UC79): keep it (confirm) or
+ * discard it (reject). Editing a fact's value is a separate action; this is the
+ * keep/discard call that moves a draft out of review.
+ */
+export type FactReviewDecision = "confirm" | "reject";
+
+export const FACT_REVIEW_DECISIONS: readonly FactReviewDecision[] = [
+  "confirm",
+  "reject",
+] as const;
+
+/** The terminal status each review decision moves a draft fact to. */
+const DECISION_STATUS: Readonly<Record<FactReviewDecision, ReviewedFactStatus>> = {
+  confirm: "confirmed",
+  reject: "rejected",
+};
+
+/** Whether a string is a valid review decision (guards an untrusted request value). */
+export function isFactReviewDecision(value: string): value is FactReviewDecision {
+  return (FACT_REVIEW_DECISIONS as readonly string[]).includes(value);
+}
+
+/**
+ * The status a review decision lands a draft fact in: confirm -> "confirmed", reject ->
+ * "rejected". Pure mapping; the domain owns WHICH status a decision means. The separate,
+ * load-bearing rule that only a DRAFT may be reviewed (and that a reviewed fact can never
+ * change again) is owned atomically by the database (the conditional UPDATE and the
+ * immutability trigger in the organization_profile_facts review migration, repo ADR-0040),
+ * because only the database can enforce it without a read-then-write race. This mapping is
+ * never a confirmed-to-rejected or draft-to-draft transition: the input is the decision,
+ * not a status, so an already-reviewed fact cannot be re-mapped here.
+ */
+export function reviewedStatus(decision: FactReviewDecision): ReviewedFactStatus {
+  return DECISION_STATUS[decision];
+}
+
 /** Inclusive bounds, kept in step with the organization_profile_facts migration. */
 export const FACT_VALUE_MAX_LENGTH = 8000;
 export const FACT_SOURCE_MAX_LENGTH = 2048;

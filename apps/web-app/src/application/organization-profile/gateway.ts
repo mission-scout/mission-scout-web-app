@@ -11,7 +11,10 @@ import type {
   Confidence,
   FactStatus,
   ProposedFact,
+  ReviewedFactStatus,
 } from "@/domain/organization-profile/profile-fact";
+
+export type { ReviewedFactStatus };
 
 /** A profile fact as the store returns it. */
 export interface StoredFact {
@@ -36,6 +39,15 @@ export type ProfileFactsGatewayError =
   | "not-authorized"
   | "failed";
 
+/**
+ * Why a review could not be applied. Adds one case to the read/write errors:
+ * - not-reviewable: no DRAFT fact with that id exists for the organization — it was
+ *   already confirmed or rejected (review is once-only), never existed, or belongs to
+ *   another tenant. The conditional update matched no row; the caller sees one clear
+ *   "already reviewed or not found" outcome and no fact is changed.
+ */
+export type ReviewFactError = ProfileFactsGatewayError | "not-reviewable";
+
 /** The boundary to the organization_profile_facts store. */
 export interface ProfileFactsGateway {
   /**
@@ -55,4 +67,19 @@ export interface ProfileFactsGateway {
   listFacts(
     orgId: string,
   ): Promise<Result<readonly StoredFact[], ProfileFactsGatewayError>>;
+
+  /**
+   * Apply a member's review to one DRAFT fact: move it to "confirmed" or "rejected" and
+   * return the updated row. The move is a single conditional update (… where id = $ and
+   * status = 'draft'), so it is atomic and once-only: two concurrent reviews of the same
+   * fact cannot both win, and a fact already reviewed (or not owned by the caller's org)
+   * matches no row and yields "not-reviewable". RLS still scopes the update to the
+   * caller's organizations; the database trigger keeps the fact's content unchanged and
+   * records who reviewed it and when (repo ADR-0040).
+   */
+  reviewFact(
+    orgId: string,
+    factId: string,
+    status: ReviewedFactStatus,
+  ): Promise<Result<StoredFact, ReviewFactError>>;
 }

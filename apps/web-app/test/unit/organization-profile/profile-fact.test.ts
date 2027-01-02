@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import { isOk, isErr } from "@/domain/result";
 import {
   validateProposedFact,
+  reviewedStatus,
+  isFactReviewDecision,
+  FACT_REVIEW_DECISIONS,
   CONFIDENCE_LEVELS,
   MEMBER_PROVIDED_SOURCE,
   FACT_VALUE_MAX_LENGTH,
@@ -79,5 +82,28 @@ describe("validateProposedFact", () => {
       extracted({ source: MEMBER_PROVIDED_SOURCE }),
     );
     expect(isOk(result)).toBe(true);
+  });
+});
+
+describe("reviewedStatus", () => {
+  it("maps confirm to confirmed and reject to rejected", () => {
+    expect(reviewedStatus("confirm")).toBe("confirmed");
+    expect(reviewedStatus("reject")).toBe("rejected");
+  });
+
+  it("only ever yields a terminal status, never draft", () => {
+    for (const decision of FACT_REVIEW_DECISIONS) {
+      expect(reviewedStatus(decision)).not.toBe("draft");
+    }
+  });
+});
+
+describe("isFactReviewDecision", () => {
+  it("accepts the two decisions and nothing else", () => {
+    expect(isFactReviewDecision("confirm")).toBe(true);
+    expect(isFactReviewDecision("reject")).toBe(true);
+    expect(isFactReviewDecision("confirmed")).toBe(false);
+    expect(isFactReviewDecision("")).toBe(false);
+    expect(isFactReviewDecision("delete")).toBe(false);
   });
 });

@@ -1,0 +1,46 @@
+{
+  "timestamp": "20270102T220000Z",
+  "change_ref": "feat/org-profile-facts-review",
+  "reviewer": "build session (judge-arch, fresh-context subagent over git diff --cached apps/web-app)",
+  "standard": [
+    "CLAUDE.md four questions",
+    "docs/adr/0002 (layered dependency rule)",
+    "docs/adr/0013 (multi-tenant RLS + pure tenancy guard)",
+    "docs/adr/0026 (active-org routing, load memberships -> resolveActiveOrg)",
+    "docs/adr/0037 (org-profile facts + extraction port, the draft lifecycle)",
+    "docs/adr/0040 (this change: review/confirm + the DB-owned review invariant)",
+    "skills/verifiable-quality-gates (prove each invariant at its owning layer)"
+  ],
+  "scope": {
+    "note": "UC79 review/confirm: the pure domain transition (reviewedStatus/isFactReviewDecision), the gateway reviewFact port + ReviewFactError, the service reviewFact, the Supabase adapter's atomic conditional update, the review migration (UPDATE RLS policy + BEFORE UPDATE trigger + reviewed_by/at stamp), the review view-model (lib), the review screen + its page + the confirm route (clone of Figma frame 186:119), the Company card navigation to review, the BDD review feature + steps, and tests (unit + integration + component).",
+    "files": [
+      "src/domain/organization-profile/profile-fact.ts",
+      "src/application/organization-profile/gateway.ts",
+      "src/application/organization-profile/service.ts",
+      "src/infrastructure/organization-profile/supabase-gateway.ts",
+      "src/lib/organization-profile/review-view.ts",
+      "src/components/company-review.tsx",
+      "src/components/company-profile-card.tsx",
+      "src/app/org/[orgId]/company/review/page.tsx",
+      "src/app/org/[orgId]/company/facts/review/route.ts",
+      "supabase/migrations/20270102000003_organization_profile_facts_review.sql",
+      "features/org-profile/review-facts.feature",
+      "features/steps/org-profile.steps.ts",
+      "test/integration/organization-profile-rls.test.ts",
+      "test/unit/application/organization-profile/service.test.ts",
+      "test/unit/organization-profile/profile-fact.test.ts",
+      "test/unit/organization-profile/review-view.test.ts",
+      "test/unit/organization-profile/company-review.test.tsx",
+      "test/unit/organization-profile/company-profile-card.test.tsx"
+    ]
+  },
+  "matrix_note": "Every changed code file crossed with the four questions; verdict PASS (matrix clean). Boundary: the routes and page are thin (bot-guard -> membership guard -> service -> respond / guard -> read -> buildReviewView -> render); no business rule inlined; company-review.tsx holds only the confirm fetch (I/O), not logic. Ownership: a fact has one owner (the facts store); writes go only through the service/adapter; the three mentions of 'draft' (domain mapping, adapter .eq filter, RLS+trigger) are layered enforcement of ONE invariant at each owning layer, not mirrored state. Dependency: rg over src/domain src/application src/lib found no request/response/fetch/next/react usage (only comments/strings); domain and lib import only types (erased) and the facet catalog. Error: every Result path is mapped and non-leaking (not-authenticated->401/sign-in, not-a-member/not-authorized->403/notFound, not-reviewable->409, transient read->500/throw); the one `catch {}` in the island sets a user message; the adapter's `return null` parse-guard is converted to an err by the caller. The migration trigger + RLS + adapter filter triple-enforce draft-only/once-only/content-immutable/tenant-scoped; base migration confirmed all content columns NOT NULL so the trigger's <> immutability checks have no NULL hole.",
+  "findings_addressed": [
+    "Note 1 (@error-handling/UX, low): 'Finish without these' rendered a saved message asserting 'The facts you confirmed are now part of your organization profile' even if zero cards were confirmed. FIXED: softened to 'Any facts you confirmed are saved to your organization profile and will shape your scans.', which is accurate whether none or many were confirmed.",
+    "Note 2 (@data-ownership, low): buildReviewView's liveFactFor takes the newest non-rejected fact per foundation facet; if a confirmed fact and a newer draft coexist for the same facet (a re-proposal), the draft shows as re-confirmable. ACCEPTED as out of this slice's scope (UC78 fact de-duplication owns preventing duplicate live facts per facet); tracked as a follow-up, not changed here."
+  ],
+  "mechanical_gate": {
+    "note": "Observed green on this branch: typecheck 0, lint 0, check:architecture (0 violations / 48 governed files), check:bdd (86 scenarios, tags valid, datastore in sync), check:security-coverage (6 surfaces covered), check:adr (40 files, ADR-0040 added), test:bdd (86/86 scenarios, 271 steps), test:coverage (485 tests, 100% statements/branches/functions/lines). Integration (test/integration/organization-profile-rls.test.ts, the review UPDATE policy + trigger) runs in CI's Docker Postgres job; not runnable locally (no container runtime) — a stated limitation, the owning-layer proof runs in CI."
+  },
+  "verdict": "PASS"
+}

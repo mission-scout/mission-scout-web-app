@@ -2,6 +2,8 @@ import { ok, err, type Result } from "@/domain/result";
 import type {
   ProfileFactsGateway,
   ProfileFactsGatewayError,
+  ReviewFactError,
+  ReviewedFactStatus,
   StoredFact,
 } from "@/application/organization-profile/gateway";
 import type {
@@ -115,5 +117,29 @@ export class SupabaseProfileFactsGateway implements ProfileFactsGateway {
       facts.push(fact);
     }
     return ok(facts);
+  }
+
+  async reviewFact(
+    orgId: string,
+    factId: string,
+    status: ReviewedFactStatus,
+  ): Promise<Result<StoredFact, ReviewFactError>> {
+    // Atomic, once-only: update only a DRAFT row of this org with this id. A fact already
+    // reviewed (status no longer 'draft'), not owned by the caller's org (RLS hides it),
+    // or absent matches no row, so data is null and the review is "not-reviewable" — no
+    // fact is changed. The database trigger holds the fact's content constant and stamps
+    // who reviewed it and when (repo ADR-0040); this adapter sends only the new status.
+    const { data, error } = await this.client
+      .from("organization_profile_facts")
+      .update({ status })
+      .eq("id", factId)
+      .eq("org_id", orgId)
+      .eq("status", "draft")
+      .select(COLUMNS)
+      .maybeSingle();
+    if (error) return err(mapError(error.code));
+    const fact = toStoredFact(data);
+    if (fact === null) return err("not-reviewable");
+    return ok(fact);
   }
 }

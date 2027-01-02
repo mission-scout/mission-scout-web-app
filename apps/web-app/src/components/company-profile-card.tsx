@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2, Paperclip } from "lucide-react";
 import { cn } from "cn";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,9 @@ import { MAX_UPLOAD_FILES } from "@/domain/organization-profile/uploaded-file";
 // "I don't have a website yet" reveals an inline note: manual setup is a deferred path, so
 // the button does not pretend to open a screen that does not exist yet — it points the
 // member to attaching files as the way to build a profile without a website today.
+//
+// On a successful build the card sends the member to the review screen (UC79, repo
+// ADR-0040), where the proposed draft facts are shown for them to confirm.
 
 /** The build route's JSON failure `kind`s (and transport codes) → one friendly message. */
 const ERROR_MESSAGES: Record<string, string> = {
@@ -41,6 +45,7 @@ const ACCEPT =
 type Status = "idle" | "submitting" | "done";
 
 export function CompanyProfileCard({ orgId }: { orgId: string }) {
+  const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -68,7 +73,9 @@ export function CompanyProfileCard({ orgId }: { orgId: string }) {
         .catch(() => ({}) as { ok?: boolean; error?: string });
 
       if (data.ok) {
+        // The sources are read and draft facts are stored; take the member to review them.
         setStatus("done");
+        router.push(`/org/${encodeURIComponent(orgId)}/company/review`);
         return;
       }
       setStatus("idle");
