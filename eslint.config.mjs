@@ -18,6 +18,10 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "node_modules/**",
+    // Separate packages with their own toolchain (repo ADR-0028):
+    // the Astro marketing site is linted/type-checked by its own `astro check`,
+    // not the Next app's ESLint.
+    "apps/**",
   ]),
 ]);
 
