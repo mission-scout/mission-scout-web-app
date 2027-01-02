@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { cn } from "cn";
-import { buttonVariants } from "@/components/ui/button";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import type { CompleteSignInError } from "@/application/auth/service";
 
 export const metadata: Metadata = {
@@ -13,9 +12,13 @@ type SignInParams = Promise<{ error?: string; next?: string }>;
 
 // Friendly, non-leaking messages for the reasons the auth routes can redirect
 // back with. Typed against the route/service error codes (plus the callback's
-// "missing_code") so adding a new code forces a message here; unknown codes still
-// fall back to a generic message so we never reflect a raw internal reason.
-const ERROR_MESSAGES: Record<CompleteSignInError | "missing_code", string> = {
+// "missing_code" and the BotID refusal "bot_detected") so adding a new code forces
+// a message here; unknown codes still fall back to a generic message so we never
+// reflect a raw internal reason.
+const ERROR_MESSAGES: Record<
+  CompleteSignInError | "missing_code" | "bot_detected",
+  string
+> = {
   missing_code: "Sign-in didn't complete. Please try again.",
   "exchange-failed": "We couldn't finish signing you in. Please try again.",
   "no-session": "We couldn't finish signing you in. Please try again.",
@@ -25,6 +28,8 @@ const ERROR_MESSAGES: Record<CompleteSignInError | "missing_code", string> = {
     "Your Google account's email isn't verified. Verify it with Google, then try again.",
   "issuer-mismatch": "We couldn't verify your Google identity. Please try again.",
   malformed: "We couldn't verify your Google identity. Please try again.",
+  bot_detected:
+    "We couldn't verify your request came from a real browser. Make sure JavaScript is enabled, then try again.",
 };
 
 function errorMessage(code: string | undefined): string | null {
@@ -33,30 +38,6 @@ function errorMessage(code: string | undefined): string | null {
     return ERROR_MESSAGES[code as keyof typeof ERROR_MESSAGES];
   }
   return "Something went wrong signing you in. Please try again.";
-}
-
-/** The Google "G" mark. Decorative: the button's text is the accessible name. */
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="size-5">
-      <path
-        fill="#4285F4"
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86l3.66-2.84Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"
-      />
-    </svg>
-  );
 }
 
 // The page renders per request (await connection, below) so the strict nonce-based
@@ -78,10 +59,14 @@ async function SignInError({ params }: { params: SignInParams }) {
   );
 }
 
-async function PreservedDestination({ params }: { params: SignInParams }) {
+// Reads the preserved post-sign-in destination per request and hands it to the
+// client button, which carries it on the fetch to /auth/signin (the route sanitizes
+// it to a local path before use). Isolated behind Suspense like the error island.
+async function SignInAction({ params }: { params: SignInParams }) {
   const { next } = await params;
-  if (typeof next !== "string") return null;
-  return <input type="hidden" name="next" value={next} />;
+  return (
+    <GoogleSignInButton next={typeof next === "string" ? next : undefined} />
+  );
 }
 
 // instant = false: a blocking route (Cache Components). The whole page renders per
@@ -113,21 +98,9 @@ export default async function SignInPage({
           <SignInError params={searchParams} />
         </Suspense>
 
-        <form method="post" action="/auth/signin">
-          <Suspense fallback={null}>
-            <PreservedDestination params={searchParams} />
-          </Suspense>
-          <button
-            type="submit"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "lg" }),
-              "h-11 w-full gap-3 text-sm",
-            )}
-          >
-            <GoogleMark />
-            Continue with Google
-          </button>
-        </form>
+        <Suspense fallback={<GoogleSignInButton />}>
+          <SignInAction params={searchParams} />
+        </Suspense>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Google is the only way to sign in. We never see your Google password.

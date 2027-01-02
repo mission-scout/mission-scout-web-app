@@ -1,24 +1,24 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 67,
+  "total": 72,
   "byDomain": {
     "auth": 27,
     "health": 3,
-    "security": 13,
+    "security": 18,
     "tenancy": 24
   },
   "bySeverity": {
     "critical": 20,
-    "high": 33,
-    "medium": 10,
+    "high": 37,
+    "medium": 11,
     "low": 4
   },
   "byCategory": {
-    "adverse": 4,
-    "boundary": 14,
-    "negative": 13,
-    "happy": 20,
-    "permission": 4,
+    "adverse": 5,
+    "boundary": 15,
+    "negative": 14,
+    "happy": 21,
+    "permission": 5,
     "timeout": 3,
     "error": 3,
     "empty-overflow": 2,
@@ -443,6 +443,76 @@
       "category": "empty-overflow",
       "quality": "reliability",
       "severity": "low",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Refuse automated traffic on the mutation endpoints",
+      "featureFile": "features/security/bot-protection.feature",
+      "scenario": "A bot is still refused even when the verdict is also marked bypassed",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "bot-protection",
+      "category": "negative",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Refuse automated traffic on the mutation endpoints",
+      "featureFile": "features/security/bot-protection.feature",
+      "scenario": "A detected bot is refused at the mutation endpoint",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "bot-protection",
+      "category": "permission",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Refuse automated traffic on the mutation endpoints",
+      "featureFile": "features/security/bot-protection.feature",
+      "scenario": "A human beginning sign-in is allowed through",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "bot-protection",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Refuse automated traffic on the mutation endpoints",
+      "featureFile": "features/security/bot-protection.feature",
+      "scenario": "A verdict BotID could not evaluate does not lock real users out",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "bot-protection",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Refuse automated traffic on the mutation endpoints",
+      "featureFile": "features/security/bot-protection.feature",
+      "scenario": "Even a verified crawler is refused on a mutation endpoint",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "bot-protection",
+      "category": "adverse",
+      "quality": "security",
+      "severity": "high",
       "status": "covered"
     },
     {

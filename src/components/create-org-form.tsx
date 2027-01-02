@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { cn } from "cn";
@@ -10,12 +11,13 @@ import { Select } from "@/components/ui/select";
 import { buttonVariants } from "@/components/ui/button";
 import { LEGAL_ENTITIES, COUNTRIES, US_STATES } from "@/lib/org-options";
 
-// The create-org Step-1 form (UC29 rich flow; repo ADR-0022). A standard
-// `method="post"` form to /org, so it works and posts every field with no client JS;
-// the only enhancement this client island adds is the "submitting" state (the Figma
-// Submitting frame): onSubmit sets a pending flag that disables the button and shows
-// a spinner while the native navigation runs. The route validates and redirects back
-// with ?error=<code>; `invalidField` marks the matching control aria-invalid.
+// The create-org Step-1 form (UC29 rich flow; repo ADR-0022). It submits via fetch,
+// because BotID only guards fetch/XHR, not native form posts (repo ADR-0032): onSubmit
+// prevents the native navigation, POSTs every field to /org, and the route returns JSON
+// — { ok: true } (the client goes home) or { error } (the client returns to this screen
+// with ?error=<code>, which renders the friendly message). The "submitting" state (the
+// Figma Submitting frame) disables the button and shows a spinner while the fetch runs;
+// `invalidField` marks the matching control aria-invalid.
 
 function Field({
   label,
@@ -49,18 +51,38 @@ export function CreateOrgForm({
   errorId?: string;
 }) {
   const [submitting, setSubmitting] = useState(false);
+  const router = useRouter();
   const describedBy = (field: string) =>
     invalidField === field && errorId ? errorId : undefined;
   const invalid = (field: string) =>
     invalidField === field ? true : undefined;
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    try {
+      const res = await fetch("/org", {
+        method: "POST",
+        body: new FormData(event.currentTarget),
+        credentials: "same-origin",
+        headers: { "x-requested-with": "fetch" },
+      });
+      const data: { ok?: boolean; error?: string } = await res
+        .json()
+        .catch(() => ({}) as { ok?: boolean; error?: string });
+      router.push(
+        data.ok
+          ? "/"
+          : `/org/new?error=${encodeURIComponent(data.error ?? "unknown")}`,
+      );
+    } catch {
+      setSubmitting(false);
+      router.push("/org/new?error=unknown");
+    }
+  }
+
   return (
-    <form
-      method="post"
-      action="/org"
-      onSubmit={() => setSubmitting(true)}
-      className="flex flex-col gap-5"
-    >
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <Field label="Organization name" htmlFor="org-name">
         <Input
           id="org-name"

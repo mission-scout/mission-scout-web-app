@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**67** scenario(s) total.
+**72** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,11 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | health | System health summary | A dependency that is down reports degraded | internal | health-summary | error | reliability | high | covered |
 | health | System health summary | All dependencies up reports ok | internal | health-summary | happy | reliability | high | covered |
 | health | System health summary | No dependency checks reports ok | internal | health-summary | empty-overflow | reliability | low | covered |
+| security | Refuse automated traffic on the mutation endpoints | A bot is still refused even when the verdict is also marked bypassed | anonymous | bot-protection | negative | security | high | covered |
+| security | Refuse automated traffic on the mutation endpoints | A detected bot is refused at the mutation endpoint | anonymous | bot-protection | permission | security | high | covered |
+| security | Refuse automated traffic on the mutation endpoints | A human beginning sign-in is allowed through | anonymous | bot-protection | happy | security | high | covered |
+| security | Refuse automated traffic on the mutation endpoints | A verdict BotID could not evaluate does not lock real users out | anonymous | bot-protection | boundary | security | medium | covered |
+| security | Refuse automated traffic on the mutation endpoints | Even a verified crawler is refused on a mutation endpoint | user | bot-protection | adverse | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | A secure origin force-upgrades any insecure subresource request | user | security-headers | happy | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | An HTTP origin does not force-upgrade its subresources | user | security-headers | edge | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | An inline script without the nonce is not allowed to run | user | security-headers | negative | security | critical | covered |
