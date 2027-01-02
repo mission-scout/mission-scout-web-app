@@ -1,7 +1,7 @@
 # Architecture Decision Records
 
-This directory holds **code-level** ADRs for the `mission-scout-web-app` repository
-(the app tier). They are written in [MADR](https://adr.github.io/madr/) format,
+This directory holds **code-level** ADRs for the `mission-scout-app` repository
+(the app tier, at `apps/web-app`). They are written in [MADR](https://adr.github.io/madr/) format,
 numbered sequentially, and never reused. A reversed decision is superseded by a new
 ADR, not edited.
 

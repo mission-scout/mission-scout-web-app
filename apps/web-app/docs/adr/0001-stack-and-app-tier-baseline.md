@@ -7,8 +7,8 @@
 
 ## Context and problem statement
 
-`mission-scout-web-app` is the **app tier** (the Python scan worker is a separate
-repository, requirements ADR-0037). The requirements workspace already decided the
+`mission-scout-app` (the repo, at `apps/web-app`) is the **app tier** (the Python scan
+worker is a separate repository, requirements ADR-0037). The requirements workspace already decided the
 system shape; this ADR records how the codebase realizes it, and settles the one
 code-level choice the requirements did not fix: the UI component foundation. The Week
 5 lecture notes name **Material UI**; the Mission Scout prototypes have their own look.
