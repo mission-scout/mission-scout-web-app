@@ -1,26 +1,26 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 53,
+  "total": 62,
   "byDomain": {
     "auth": 27,
     "health": 3,
     "security": 8,
-    "tenancy": 15
+    "tenancy": 24
   },
   "bySeverity": {
-    "critical": 16,
-    "high": 25,
-    "medium": 8,
+    "critical": 17,
+    "high": 32,
+    "medium": 9,
     "low": 4
   },
   "byCategory": {
     "adverse": 4,
-    "boundary": 10,
-    "negative": 11,
-    "happy": 15,
-    "permission": 3,
+    "boundary": 12,
+    "negative": 12,
+    "happy": 19,
+    "permission": 4,
     "timeout": 3,
-    "error": 2,
+    "error": 3,
     "empty-overflow": 2,
     "edge": 3
   },
@@ -763,6 +763,132 @@
       ],
       "usecase": "tenant-active-org",
       "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "A pending, unexpired invite may be redeemed",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "redeem-invite",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "A used or revoked invite cannot be redeemed",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "redeem-invite",
+      "category": "negative",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "An admin invites a valid email, which is normalized",
+      "audiences": [
+        "admin"
+      ],
+      "usecase": "invite-validate-email",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "An admin may be removed or demoted while another admin remains",
+      "audiences": [
+        "admin"
+      ],
+      "usecase": "last-admin",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "An empty email is refused at the edge",
+      "audiences": [
+        "admin"
+      ],
+      "usecase": "invite-validate-email",
+      "category": "error",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "An expired invite cannot be redeemed",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "redeem-invite",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "Only member and admin are valid roles",
+      "audiences": [
+        "admin"
+      ],
+      "usecase": "invite-validate-role",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "The admin role is valid",
+      "audiences": [
+        "admin"
+      ],
+      "usecase": "invite-validate-role",
+      "category": "happy",
+      "quality": "security",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "tenancy",
+      "feature": "Manage an organization's members safely",
+      "featureFile": "features/tenancy/member-management.feature",
+      "scenario": "The final admin cannot be removed or demoted",
+      "audiences": [
+        "admin"
+      ],
+      "usecase": "last-admin",
+      "category": "permission",
       "quality": "security",
       "severity": "critical",
       "status": "covered"

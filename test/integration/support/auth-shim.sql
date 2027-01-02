@@ -8,10 +8,12 @@
 
 create schema if not exists auth;
 
--- Minimal stand-in for Supabase's auth.users: only the id the memberships FK needs.
--- Real Supabase (GoTrue) owns the full table; the integration tests seed ids here.
+-- Minimal stand-in for Supabase's auth.users: the id the memberships FK needs, plus
+-- the email the invite_member "already a member" check reads (repo ADR-0024). Real
+-- Supabase (GoTrue) owns the full table; the integration tests seed ids and emails.
 create table if not exists auth.users (
-  id uuid primary key default gen_random_uuid()
+  id    uuid primary key default gen_random_uuid(),
+  email text
 );
 
 -- auth.uid() reads the 'sub' of the request JWT claims, exactly as Supabase does,

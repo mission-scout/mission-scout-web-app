@@ -37,6 +37,9 @@ export default async function setup({
       grant select on table public.organizations, public.memberships to anon;
       grant select, insert, update, delete
         on table public.organizations, public.memberships to authenticated;
+      -- Invitations: authenticated may read (RLS scopes it to an org's admins) for the
+      -- Pending tab; the invariant-bearing writes go through the SECURITY DEFINER RPCs.
+      grant select, insert, update on table public.invitations to authenticated;
     `);
   } finally {
     await client.end();
