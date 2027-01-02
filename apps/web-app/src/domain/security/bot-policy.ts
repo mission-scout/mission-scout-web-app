@@ -1,4 +1,4 @@
-// Bot-protection POLICY as pure data (repo ADR-0032). BotID (the Vercel vendor)
+// Bot-protection POLICY as pure data (repo ADR-0035). BotID (the Vercel vendor)
 // decides whether a request is automated; THIS module owns the one business rule
 // that turns that verdict into an allow/deny decision for Mission Scout's
 // mutation endpoints. It imports no framework and no vendor, so it is unit-tested

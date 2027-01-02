@@ -11,7 +11,7 @@ import { isBotBlocked } from "@/domain/security/bot-policy";
 // destination is sanitized to a local path before it is round-tripped through the
 // callback (open-redirect defence). BotID guards this mutation entry point before any
 // work runs; no legitimate bot signs a user in, so any detected bot is refused
-// (repo ADR-0032). JS is required here, which BotID mandates and OAuth sign-in
+// (repo ADR-0035). JS is required here, which BotID mandates and OAuth sign-in
 // already implies.
 export async function POST(request: NextRequest): Promise<Response> {
   if (isBotBlocked(await detectBot())) {

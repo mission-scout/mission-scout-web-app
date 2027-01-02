@@ -6,7 +6,7 @@ import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 
 // The Google sign-in submit as a fetch, because BotID only guards fetch/XHR, not
-// native form posts (repo ADR-0032). It POSTs to /auth/signin with the preserved
+// native form posts (repo ADR-0035). It POSTs to /auth/signin with the preserved
 // destination; the route returns { url } to navigate the top window to Google, or
 // { error } which we surface through the existing server-rendered /sign-in?error=
 // screen. Same-origin credentials so the proxy's CSRF (Origin + Sec-Fetch-Site) and

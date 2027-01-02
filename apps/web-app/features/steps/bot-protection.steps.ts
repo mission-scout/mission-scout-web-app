@@ -2,7 +2,7 @@ import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "node:assert/strict";
 import { isBotBlocked, type BotVerdict } from "@/domain/security/bot-policy";
 
-// Binds the @security bot-protection scenarios to the pure policy (repo ADR-0032).
+// Binds the @security bot-protection scenarios to the pure policy (repo ADR-0035).
 // BotID's real verdict cannot run off Vercel, so the scenarios drive the policy with
 // explicit verdicts, exactly the shape the infrastructure gateway produces.
 

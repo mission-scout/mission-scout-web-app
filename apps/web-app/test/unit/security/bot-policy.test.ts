@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { isBotBlocked, type BotVerdict } from "@/domain/security/bot-policy";
 
-// The pure bot-protection policy (repo ADR-0032). BotID's own verdict cannot run off
+// The pure bot-protection policy (repo ADR-0035). BotID's own verdict cannot run off
 // Vercel, so these tests pin the one business rule that turns a verdict into an
 // allow/deny decision for the mutation endpoints (sign-in, create-organization).
 

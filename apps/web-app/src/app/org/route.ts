@@ -12,7 +12,7 @@ import { isBotBlocked } from "@/domain/security/bot-policy";
 // success (client goes home), or { error } with the validation/gateway code (client
 // returns to the create-org screen, which renders the friendly message, never a 500).
 // BotID refuses automated org creation — the documented spam vector — before any work
-// runs (repo ADR-0032).
+// runs (repo ADR-0035).
 
 /** Read one form field as a trimmed-later string; a missing or non-text field is "". */
 function field(form: FormData, key: string): string {

@@ -1,4 +1,4 @@
-# 0032 - Guard the two mutation endpoints with Vercel BotID
+# 0035 - Guard the two mutation endpoints with Vercel BotID
 
 - Status: Accepted
 - Date: 2027-01-02

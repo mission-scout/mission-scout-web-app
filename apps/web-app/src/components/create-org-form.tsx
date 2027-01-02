@@ -12,7 +12,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { LEGAL_ENTITIES, COUNTRIES, US_STATES } from "@/lib/org-options";
 
 // The create-org Step-1 form (UC29 rich flow; repo ADR-0022). It submits via fetch,
-// because BotID only guards fetch/XHR, not native form posts (repo ADR-0032): onSubmit
+// because BotID only guards fetch/XHR, not native form posts (repo ADR-0035): onSubmit
 // prevents the native navigation, POSTs every field to /org, and the route returns JSON
 // — { ok: true } (the client goes home) or { error } (the client returns to this screen
 // with ?error=<code>, which renders the friendly message). The "submitting" state (the
