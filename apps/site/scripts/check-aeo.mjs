@@ -8,7 +8,7 @@
 //   - exactly one <h1> and a <main id="main"> landmark (semantic structure)
 //   - canonical, meta description, Open Graph and Twitter tags (SEO/social)
 //   - ZERO client JavaScript (only the JSON-LD script) so content is in the first response
-//   - a JSON-LD @graph carrying Organization, WebSite, SoftwareApplication, HowTo, FAQPage
+//   - a JSON-LD @graph carrying Organization, WebSite, SoftwareApplication, HowTo
 //   - robots.txt that names the answer-engine crawlers, blocks only the app routes, lists a
 //     sitemap, and sets no nosnippet/noarchive
 //   - a generated sitemap
@@ -24,7 +24,6 @@ const REQUIRED_GRAPH_TYPES = [
   "WebSite",
   "SoftwareApplication",
   "HowTo",
-  "FAQPage",
 ];
 
 // Answer-engine and search crawlers that MUST be named (and not blocked) in robots.txt.

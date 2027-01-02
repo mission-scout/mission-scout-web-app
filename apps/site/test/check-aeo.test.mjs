@@ -17,7 +17,6 @@ const GRAPH = [
   { "@type": "WebSite" },
   { "@type": "SoftwareApplication" },
   { "@type": "HowTo" },
-  { "@type": "FAQPage" },
 ];
 
 function goodHtml(graph = GRAPH) {
@@ -85,7 +84,7 @@ test("fails on two <h1>", () => {
 });
 
 test("fails when a JSON-LD @graph node is missing", () => {
-  const graph = GRAPH.filter((n) => n["@type"] !== "FAQPage");
+  const graph = GRAPH.filter((n) => n["@type"] !== "HowTo");
   assert.notEqual(run(fixture({ html: goodHtml(graph) })), 0);
 });
 
