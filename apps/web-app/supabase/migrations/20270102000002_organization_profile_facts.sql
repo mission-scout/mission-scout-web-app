@@ -7,7 +7,7 @@
 -- review/confirm step and its append-only record are a separate task (UC79, slice 2).
 -- This migration lays the facts foundation and the per-member tenant isolation.
 --
--- Repo ADR-0035; builds on the tenancy backbone (20261231000001_tenancy.sql, repo
+-- Repo ADR-0037; builds on the tenancy backbone (20261231000001_tenancy.sql, repo
 -- ADR-0013) and the organization profile fields (20270101000001_organization_profile.sql,
 -- repo ADR-0021). Additive: a new table with its own RLS; existing tables are untouched.
 

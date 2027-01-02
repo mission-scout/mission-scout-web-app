@@ -15,7 +15,7 @@
 //   - a Consequences section is present
 //   - if MADR (has "Considered Options"), at least two options are listed
 // Per directory scanned:
-//   - no two ADRs share a number (compared by numeric value); see ADR-0036.
+//   - no two ADRs share a number (compared by numeric value); see ADR-0038.
 //
 // Exit: 0 all pass; 1 one or more files fail; 2 bad usage / zero-scan (fail closed).
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
