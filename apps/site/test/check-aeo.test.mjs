@@ -12,12 +12,12 @@ import { fileURLToPath } from "node:url";
 
 const CHECK = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "check-aeo.mjs");
 
+// Matches the approved frame's structured data (no FAQ section → no FAQPage node).
 const GRAPH = [
   { "@type": "Organization" },
   { "@type": "WebSite" },
   { "@type": "SoftwareApplication" },
   { "@type": "HowTo" },
-  { "@type": "FAQPage" },
 ];
 
 function goodHtml(graph = GRAPH) {
@@ -80,12 +80,22 @@ test("passes a faithful build", () => {
   assert.equal(run(fixture()), 0);
 });
 
+test("ignores tag names inside HTML comments (not DOM)", () => {
+  // A comment that merely mentions <h1> or <script> must not be counted as an element.
+  // Without comment-stripping this would read as 2 <h1> / a client script and fail.
+  const html = goodHtml().replace(
+    '<main id="main">',
+    '<!-- docs: the one canonical <h1>, and no <script src="x"></script> here --><main id="main">',
+  );
+  assert.equal(run(fixture({ html })), 0);
+});
+
 test("fails on two <h1>", () => {
   assert.notEqual(run(fixture({ html: goodHtml().replace("</main>", "<h1>Two</h1></main>") })), 0);
 });
 
 test("fails when a JSON-LD @graph node is missing", () => {
-  const graph = GRAPH.filter((n) => n["@type"] !== "FAQPage");
+  const graph = GRAPH.filter((n) => n["@type"] !== "HowTo");
   assert.notEqual(run(fixture({ html: goodHtml(graph) })), 0);
 });
 

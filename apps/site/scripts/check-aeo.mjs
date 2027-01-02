@@ -8,7 +8,7 @@
 //   - exactly one <h1> and a <main id="main"> landmark (semantic structure)
 //   - canonical, meta description, Open Graph and Twitter tags (SEO/social)
 //   - ZERO client JavaScript (only the JSON-LD script) so content is in the first response
-//   - a JSON-LD @graph carrying Organization, WebSite, SoftwareApplication, HowTo, FAQPage
+//   - a JSON-LD @graph carrying Organization, WebSite, SoftwareApplication, HowTo
 //   - robots.txt that names the answer-engine crawlers, blocks only the app routes, lists a
 //     sitemap, and sets no nosnippet/noarchive
 //   - a generated sitemap
@@ -19,12 +19,16 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
+// The home page's structured data, matching the approved Figma frame (node 62:99), which has
+// no FAQ section. Base.astro supplies Organization/WebSite/SoftwareApplication; the page adds
+// HowTo from the real "How it works" steps. FAQPage is intentionally NOT required: the design
+// has no FAQ, and requiring structured data for content the page does not show would force
+// invented copy (arch-gate: the frame is the source of truth for what the page contains).
 const REQUIRED_GRAPH_TYPES = [
   "Organization",
   "WebSite",
   "SoftwareApplication",
   "HowTo",
-  "FAQPage",
 ];
 
 // Answer-engine and search crawlers that MUST be named (and not blocked) in robots.txt.
@@ -60,7 +64,10 @@ if (!existsSync(dir)) fail(`build output directory not found: ${dir} (run the bu
 
 const htmlPath = join(dir, "index.html");
 if (!existsSync(htmlPath)) fail(`index.html not found in ${dir}`);
-const html = readFileSync(htmlPath, "utf8");
+// Strip HTML comments before any structural check. Commented-out markup (a <h1>, a <script>)
+// is not in the DOM and must not be counted; without this, a comment that merely MENTIONS a
+// tag name (documentation, a section marker) would false-trip the one-<h1> or zero-JS checks.
+const html = readFileSync(htmlPath, "utf8").replace(/<!--[\s\S]*?-->/g, "");
 
 const problems = [];
 
