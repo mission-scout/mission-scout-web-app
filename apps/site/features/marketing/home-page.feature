@@ -17,14 +17,22 @@ Feature: Public marketing home page
     Given a visitor opens the home page
     Then the page arrives as fully rendered HTML that needs no JavaScript to read
     And it shows exactly one main heading describing the product
-    And a clear primary call to action to get started
+    And a clear primary call to action to join the waitlist
+
+  @category:happy @severity:medium
+  Scenario: The primary call to action leads to the app sign-in
+    # The "Join the Waitlist" controls point at the app's Google sign-in over HTTPS.
+    Given a visitor opens the home page
+    When they activate a "Join the Waitlist" call to action
+    Then they are taken to the Mission Scout app sign-in at https://app.missionscout.org/sign-in
 
   @category:boundary @severity:medium
   Scenario: The page is usable on a small screen
-    # Cloned responsive layout: single-column reflow below the 48rem breakpoint (manual/visual check).
-    Given a visitor on a small screen
+    # Pixel-built from the approved Figma frames: the mobile frame (390px) drives layout below the
+    # Bootstrap lg breakpoint (992px); the desktop frame (1440px) drives it at and above.
+    Given a visitor on a small screen below the large breakpoint
     When the home page loads
-    Then the layout reflows to a single column with no horizontal scrolling
+    Then it shows the mobile layout in a single column with no horizontal scrolling
     And all text and controls remain legible and reachable
 
   @category:error @quality:accessibility @severity:high
