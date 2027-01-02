@@ -64,6 +64,7 @@ jobs:
           - { name: crypto-policy, run: npm run check:crypto }
           - { name: session-verification, run: npm run check:session }
           - { name: crypto-agility, run: npm run check:crypto-agility }
+          - { name: rls-grants, run: npm run check:rls-grants }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -48,6 +48,7 @@ const REGISTRY = [
     test: "test/unit/check-session-verification.test.ts",
   },
   { check: "scripts/check-crypto-agility.mjs", test: "test/unit/check-crypto-agility.test.ts" },
+  { check: "scripts/check-rls-grants.mjs", test: "test/unit/check-rls-grants.test.ts" },
 ];
 
 const NOOP = "#!/usr/bin/env node\n// temporary no-op (verify-check-discrimination)\nprocess.exit(0);\n";
