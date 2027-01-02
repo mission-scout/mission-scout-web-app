@@ -23,8 +23,9 @@ function arg(name, fallback) {
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
 
-const nextGlobals = arg("--next-globals", join(repoRoot, "src", "app", "globals.css"));
-const nextLayout = arg("--next-layout", join(repoRoot, "src", "app", "layout.tsx"));
+// The Next.js platform app lives at apps/web-app (repo ADR-0033).
+const nextGlobals = arg("--next-globals", join(repoRoot, "apps", "web-app", "src", "app", "globals.css"));
+const nextLayout = arg("--next-layout", join(repoRoot, "apps", "web-app", "src", "app", "layout.tsx"));
 const astroGlobals = arg(
   "--astro-globals",
   join(repoRoot, "apps", "site", "src", "styles", "global.css"),

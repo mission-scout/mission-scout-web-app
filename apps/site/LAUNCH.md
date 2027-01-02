@@ -25,7 +25,7 @@ everything above on `main`.
 `apps/site` is a separate package and is not built by the existing Next.js project. Create a
 second Vercel project for it:
 
-1. Vercel → Add New → Project → the same `mission-scout/mission-scout-web-app` repo.
+1. Vercel → Add New → Project → the same `mission-scout/mission-scout-app` repo.
 2. Set **Root Directory** to `apps/site`.
 3. Framework preset: **Astro**. Build command `npm run build`, output `dist` (defaults).
 4. Deploy. You will get a URL such as `mission-scout-site.vercel.app`.

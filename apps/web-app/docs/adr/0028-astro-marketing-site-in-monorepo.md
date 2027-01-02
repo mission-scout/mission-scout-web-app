@@ -7,6 +7,9 @@
   ADR-0014 (browser security headers + strict nonce CSP), ADR-0022 (the create-org screen /
   app shell), requirements ADR-0044 (CSP). The app is hosted on Vercel + Supabase
   (requirements: `16 Mission Scout web app infra`).
+- Superseded in part by ADR-0033: the "later, separate apps/web move" this ADR deferred (the
+  options discussion below) is now done, as apps/web-app. This ADR otherwise stands: the Astro
+  site sits beside the Next app, and the Next app is now at apps/web-app instead of the repo root.
 
 ## Context and problem statement
 
