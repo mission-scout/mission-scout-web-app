@@ -1,13 +1,13 @@
 ---
 date: 2027-01-02
-change: feat/botid-bot-protection (repo ADR-0032, Vercel BotID on the mutation endpoints)
+change: feat/botid-bot-protection (repo ADR-0035, Vercel BotID on the mutation endpoints)
 reviewer: judge-arch, fresh context (subagent, did not write the change)
 scope: 7 code files x 4 questions, + the test/feature artifacts
 mechanical_gate: check:architecture OK (0 violations, 37 governed files)
 verdict: PASS
 ---
 
-# judge-arch review — ADR-0032 Vercel BotID on the two mutation endpoints
+# judge-arch review — ADR-0035 Vercel BotID on the two mutation endpoints
 
 Fresh-context review of the whole change against the four questions (boundary placement,
 data ownership, dependency direction, error handling) plus over/under-engineering. The
@@ -56,13 +56,13 @@ policy: human allow, bot block, verified-bot block, bypassed allow, bot+bypassed
    the page harmlessly instead. (Sign-in already used `<button type="button">`, no leak.)
 2. **YAGNI on verdict DTO fields (low).** `isVerifiedBot`/`verifiedBotName` are carried but not
    used by the policy today. **Kept**: they faithfully mirror BotID's result shape, a test pins
-   "verified bot still blocked," and ADR-0032 names the verified-bot allowlist as the imminent
+   "verified bot still blocked," and ADR-0035 names the verified-bot allowlist as the imminent
    extension point. Minimal, documented surface.
 3. **Thin outage signal (very low).** The catch logged only `error.name`. **FIXED**: now logs
    `name: message` for debuggability.
 
 ## Evidence limits
 
-Static review. ADR-0032's two "verify in staging" items — the CSP carrying BotID's challenge
+Static review. ADR-0035's two "verify in staging" items — the CSP carrying BotID's challenge
 under `connect-src 'self'`, and the live Google/BotID round-trip — are not verifiable in CI and
 remain `documented`/`inferred`, not `proven`, exactly as the ADR states.

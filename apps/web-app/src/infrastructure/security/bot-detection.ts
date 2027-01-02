@@ -1,7 +1,7 @@
 import { checkBotId } from "botid/server";
 import type { BotVerdict } from "@/domain/security/bot-policy";
 
-// The ONLY place the `botid` vendor is imported (repo ADR-0032, dependency rule).
+// The ONLY place the `botid` vendor is imported (repo ADR-0035, dependency rule).
 // It maps Vercel BotID's server result onto the pure domain `BotVerdict`, so the
 // route handlers and the `isBotBlocked` policy depend on our interface, not the
 // vendor's types. BotID needs the Vercel request context and an OIDC token, so it
