@@ -54,24 +54,24 @@ const steps = [
 
 const features = [
   {
-    heading: "Build an intelligent strategy",
+    heading: "Build intelligent strategy for your organization",
     answer:
-      "Mission Scout turns your mission, your impact, and your goals into a working rulebook, so every lead is judged the same way and you can explain why each one fits.",
+      "You no longer have to hire expert consultants to build better strategy. The data is at your fingertips with Mission Scout.",
   },
   {
-    heading: "Find new sources of funding every week",
+    heading: "Find new potential sources of funding every week",
     answer:
-      "Scheduled scans watch public sources for you and surface fresh partners, funders, sponsors, and customers, so your pipeline keeps filling without a research team.",
+      "Tell us what matters. We find the best fits automatically every week from public sources.",
   },
   {
     heading: "Forge new relationships",
     answer:
-      "Each lead arrives with the overlap that makes it a fit and a suggested way in, so outreach starts from common ground instead of a cold guess.",
+      "Every kind of funding starts with a relationship. Mission Scout helps you start more of them. Discover grantors and partners who are willing to support your mission, and start the conversation.",
   },
   {
     heading: "Know which leads are worth your time",
     answer:
-      "A fit score you define ranks every lead against your own rules, so a small team spends its hours on the few that are most likely to say yes.",
+      "Make strategic decisions based on real data that we find. Reach out to the leads you think offer the best fit.",
   },
 ];
 
@@ -169,30 +169,29 @@ const portraits = Array.from({ length: 12 }, (_, i) =>
     <!-- Why now -->
     <section class="band why" aria-labelledby="why-title">
       <div class="wrap">
-        <h2 id="why-title">Why grow your fundraising now?</h2>
+        <h2 id="why-title">Now is the time to grow your fundraising operations</h2>
         <p class="section-lede">
-          The money to fund your mission exists, but most of it never reaches small
-          nonprofits, because finding the right funders takes research time they do not have.
-          Mission Scout gives that time back.
+          The money to fund a mission is there, but most of it never reaches small nonprofits,
+          because finding the right funders takes research time they do not have. Mission Scout
+          gives that time back.
         </p>
         <ul class="stats" role="list">
           <li class="stat">
-            <span class="stat-figure">$18T</span>
-            <span class="stat-label">in estimated wealth transfer to the next generation, a historic giving opportunity.</span>
-            <a class="stat-source" href="https://www.cerulli.com" rel="nofollow noopener" target="_blank">Source: Cerulli Associates</a>
+            <span class="stat-figure">$18 trillion</span>
+            <span class="stat-label">in wealth is estimated to be donated to charities by 2048.</span>
+            <a class="stat-source" href="https://www.cerulli.com/reports/us-high-net-worth-and-ultra-high-net-worth-markets-2024" rel="nofollow noopener" target="_blank">Source: Cerulli Associates</a>
           </li>
           <li class="stat">
             <span class="stat-figure">60%</span>
-            <span class="stat-label">of nonprofits operate without a dedicated development or fundraising staff.</span>
-            <a class="stat-source" href="https://candid.org" rel="nofollow noopener" target="_blank">Source: Candid</a>
+            <span class="stat-label">of nonprofits have less than $50k in their budget.</span>
+            <a class="stat-source" href="https://candid.org/blogs/data-insights-very-small-nonprofits-make-up-majority-us-nonprofits/" rel="nofollow noopener" target="_blank">Source: Candid</a>
           </li>
           <li class="stat">
             <span class="stat-figure">0.4%</span>
-            <span class="stat-label">of corporate and foundation funding is the share most small nonprofits ever reach.</span>
-            <a class="stat-source" href="https://candid.org" rel="nofollow noopener" target="_blank">Source: Candid</a>
+            <span class="stat-label">of small nonprofits received a grant in 2023.</span>
+            <a class="stat-source" href="https://candid.org/blogs/data-insights-very-small-nonprofits-make-up-majority-us-nonprofits/" rel="nofollow noopener" target="_blank">Source: Candid</a>
           </li>
         </ul>
-        <p class="fineprint">Figures shown are from the linked sources; confirm the current numbers before quoting them.</p>
       </div>
     </section>
 
@@ -231,6 +230,19 @@ const portraits = Array.from({ length: 12 }, (_, i) =>
       </div>
     </section>
 
+    <!-- Operate and fundraise -->
+    <section class="wrap operate" aria-labelledby="operate-title">
+      <div class="operate-head">
+        <h2 id="operate-title">Now you can operate and fundraise</h2>
+        <p class="section-lede">
+          When you are a small nonprofit, it is hard to run programs and fundraise at the same
+          time. Mission Scout makes it possible to do both.
+        </p>
+      </div>
+      <!-- Image placeholder (grey block); product imagery to come. -->
+      <div class="placeholder placeholder-wide" aria-hidden="true"></div>
+    </section>
+
     <!-- How it works -->
     <section class="wrap how" id="how-it-works" aria-labelledby="how-title">
       <h2 id="how-title">How does Mission Scout work?</h2>
@@ -256,11 +268,15 @@ const portraits = Array.from({ length: 12 }, (_, i) =>
     <section class="band features" id="features" aria-labelledby="features-title">
       <div class="wrap">
         <h2 id="features-title">What can you do with Mission Scout?</h2>
-        <ul class="feature-grid" role="list">
+        <ul class="feature-rows" role="list">
           {features.map((f) => (
-            <li class="feature-card">
-              <h3>{f.heading}</h3>
-              <p>{f.answer}</p>
+            <li class="feature-row">
+              <div class="feature-text">
+                <h3>{f.heading}</h3>
+                <p>{f.answer}</p>
+              </div>
+              <!-- Image placeholder (grey block); product imagery to come. -->
+              <div class="placeholder" aria-hidden="true"></div>
             </li>
           ))}
         </ul>
@@ -488,21 +504,51 @@ const portraits = Array.from({ length: 12 }, (_, i) =>
     color: var(--color-muted);
   }
 
-  /* Cards grids */
-  .lead-grid,
-  .feature-grid {
+  /* Cards grid (lead types) */
+  .lead-grid {
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
     gap: 1.25rem;
   }
-  .lead-card,
-  .feature-card {
+  .lead-card {
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
     padding: 1.5rem;
+  }
+
+  /* Grey image placeholders — product imagery to come. Decorative (aria-hidden). */
+  .placeholder {
+    background: #d9d9d9;
+    border-radius: var(--radius-card);
+    aspect-ratio: 16 / 10;
+    width: 100%;
+  }
+  .placeholder-wide {
+    aspect-ratio: 21 / 6;
+    margin-top: 1.75rem;
+  }
+  .operate .section-lede {
+    margin-bottom: 0;
+  }
+
+  /* Feature rows: text beside a grey image placeholder, alternating sides on wide screens */
+  .feature-rows {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 2.5rem;
+  }
+  .feature-row {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .feature-text p {
+    max-width: 52ch;
   }
 
   /* Portraits */
@@ -634,9 +680,14 @@ const portraits = Array.from({ length: 12 }, (_, i) =>
       grid-template-columns: 1.1fr 0.9fr;
     }
     .stats,
-    .lead-grid,
-    .feature-grid {
+    .lead-grid {
       grid-template-columns: repeat(2, 1fr);
+    }
+    .feature-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .feature-row:nth-child(even) .feature-text {
+      order: 2;
     }
     .portraits {
       grid-template-columns: repeat(6, 1fr);
@@ -652,9 +703,6 @@ const portraits = Array.from({ length: 12 }, (_, i) =>
     .stats,
     .lead-grid {
       grid-template-columns: repeat(4, 1fr);
-    }
-    .feature-grid {
-      grid-template-columns: repeat(2, 1fr);
     }
     .steps {
       grid-template-columns: repeat(5, 1fr);
