@@ -104,6 +104,32 @@ test("fails when the page ships a client script", () => {
   assert.notEqual(run(fixture({ html })), 0);
 });
 
+// The one reviewed inline waitlist-popup loader is allowed; nothing else is (ADR-0029).
+const LOADER = '<script id="waitlist-popup-loader">var x=1;</script>';
+
+test("passes with the one reviewed inline #waitlist-popup-loader", () => {
+  const html = goodHtml().replace("</body>", `${LOADER}</body>`);
+  assert.equal(run(fixture({ html })), 0);
+});
+
+test("fails with the loader AND an extra unexpected inline script", () => {
+  const html = goodHtml().replace("</body>", `${LOADER}<script>evil()</script></body>`);
+  assert.notEqual(run(fixture({ html })), 0);
+});
+
+test("fails when the loader id is put on a <script src> (no third-party src allowed)", () => {
+  const html = goodHtml().replace(
+    "</body>",
+    '<script id="waitlist-popup-loader" src="https://server.fillout.com/embed/v1/"></script></body>',
+  );
+  assert.notEqual(run(fixture({ html })), 0);
+});
+
+test("fails with two #waitlist-popup-loader scripts", () => {
+  const html = goodHtml().replace("</body>", `${LOADER}${LOADER}</body>`);
+  assert.notEqual(run(fixture({ html })), 0);
+});
+
 test("fails when a required crawler is not named", () => {
   assert.notEqual(run(fixture({ robots: GOOD_ROBOTS.replace("User-agent: GPTBot\n", "") })), 0);
 });

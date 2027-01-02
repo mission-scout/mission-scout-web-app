@@ -10,10 +10,11 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:aeo": "node scripts/check-aeo.mjs --dir dist",
+    "check:perf": "node scripts/check-perf-budget.mjs --dir dist",
     "check:tokens": "node scripts/check-token-parity.mjs",
     "test": "node --test",
     "test:a11y": "playwright test",
-    "verify": "npm run build && npm run check:aeo && npm run check:tokens && npm run test"
+    "verify": "npm run build && npm run check:aeo && npm run check:perf && npm run check:tokens && npm run test"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

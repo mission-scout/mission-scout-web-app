@@ -11,8 +11,25 @@ import Base from "../layouts/Base.astro";
 import { Image } from "astro:assets";
 import heroPhoto from "../assets/hero-photo.png";
 
-// Every "Join the Waitlist" / "Sign In" action points at the working app sign-in (HTTPS).
+// "Sign In" points at the working app sign-in (HTTPS).
 const SIGNIN = "https://app.missionscout.org/sign-in";
+
+// The "Join the Waitlist" CTAs open a Fillout popup (form w2gwd5KSBGus) in-page. Fillout's
+// embed script — loaded lazily on the first click, see the #waitlist-popup-loader script —
+// wires its open handler onto any NON-<div> element carrying these data attributes, so our
+// own approved buttons become the trigger (no separate Fillout launcher button). The href
+// is the no-JS fallback: with scripting off, the button navigates to the hosted form.
+// (repo ADR-0039; behaviour in features/marketing/waitlist-popup.feature.)
+const WAITLIST_FORM = "https://forms.fillout.com/t/w2gwd5KSBGus";
+const WAITLIST = {
+  href: WAITLIST_FORM,
+  "data-fillout-id": "w2gwd5KSBGus",
+  "data-fillout-embed-type": "popup",
+  "data-fillout-dynamic-resize": true,
+  "data-fillout-inherit-parameters": true,
+  "data-fillout-popup-size": "medium",
+  "aria-haspopup": "dialog",
+};
 
 // Desktop stats band (frame 62:99 -> 66:5352). Exact figures, labels, and source links.
 const dStats = [
@@ -20,16 +37,19 @@ const dStats = [
     figure: "$18 trillion",
     label: "wealth is estimated to be donated to charities by 2048",
     href: "https://www.cerulli.com/reports/us-high-net-worth-and-ultra-high-net-worth-markets-2024",
+    source: "Cerulli U.S. wealth report, 2024",
   },
   {
     figure: "60%",
     label: "of nonprofits have less than $50k in their budget",
     href: "https://candid.org/blogs/data-insights-very-small-nonprofits-make-up-majority-us-nonprofits/",
+    source: "Candid nonprofit data, 2024",
   },
   {
     figure: "0.4%",
     label: "small nonprofits received a grant in 2023",
     href: "https://candid.org/blogs/data-insights-very-small-nonprofits-make-up-majority-us-nonprofits/",
+    source: "Candid nonprofit data, 2024",
   },
 ];
 
@@ -70,9 +90,16 @@ const dFeatures = [
   },
 ];
 
-const portraits = Array.from({ length: 12 }, (_, i) =>
-  `/landing/portrait-${String(i + 1).padStart(2, "0")}.png`,
+// Portraits are optimized at build time by astro:assets: imported from src/assets so
+// each ships as a small WebP at display size (decorative avatars, alt=""), instead of
+// the raw 200x200 PNGs that dominated page weight (PageSpeed: ~430-480 KiB of savings).
+const portraitModules = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/portraits/*.png",
+  { eager: true },
 );
+const portraits = Object.keys(portraitModules)
+  .sort()
+  .map((key) => portraitModules[key].default);
 
 // Mobile stats (frame 128:2 -> 128:161). Different set/order than desktop.
 const mStats = [
@@ -80,16 +107,19 @@ const mStats = [
     figure: "60%",
     label: "of nonprofits have less than $50k in their budget",
     href: "https://candid.org/blogs/data-insights-very-small-nonprofits-make-up-majority-us-nonprofits/",
+    source: "Candid nonprofit data, 2024",
   },
   {
     figure: "$617 billion",
     label: "in charitable giving went to nonprofits in 2025",
     href: "https://givingusa.org/giving-usa-charitable-giving-rose-to-617-20-billion-in-2025-surpassing-the-600-billion-mark-for-the-first-time/",
+    source: "Giving USA, 2025",
   },
   {
     figure: "$18 trillion",
     label: "wealth is estimated to be donated to charities by 2048",
     href: null,
+    source: null,
   },
 ];
 
@@ -142,7 +172,7 @@ const graph = [
           <a href="#built">About</a>
           <a href="#">GitHub</a>
         </div>
-        <a class="d-btn-primary" href={SIGNIN}>Join the Waitlist</a>
+        <a class="d-btn-primary" {...WAITLIST}>Join the Waitlist</a>
       </nav>
     </div>
     <!-- Mobile nav (frame 128:3) -->
@@ -163,7 +193,9 @@ const graph = [
     {/* One canonical page heading: visually hidden but always in the accessibility tree
         (never inside a display:none subtree), so a screen-reader user gets a top-level
         heading at every width, desktop and mobile alike. The visible hero headlines below
-        are styled paragraphs that reproduce each Figma frame exactly. */}
+        are real <h2> headings (not styled paragraphs), and each statistic's figure is an
+        <h3> under its section's <h2>, so the page has no "paragraph styled as a heading"
+        (WCAG 1.3.1) and a clean heading outline. Enforced by check-perf-budget.mjs. */}
     <h1 class="sr-only">Mission Scout: find nonprofit funders without a fundraising team</h1>
     <!-- ============================ DESKTOP (>=992px) ============================ -->
     <div class="home-lg">
@@ -171,17 +203,17 @@ const graph = [
       <section class="d-hero" aria-labelledby="d-hero-title">
         <div class="d-hero-copy">
           <div class="d-hero-head">
-            <p class="d-hero-title" id="d-hero-title">Build nonprofit fundraising pipelines without a fundraising team</p>
+            <h2 class="d-hero-title" id="d-hero-title">Build nonprofit fundraising pipelines without a fundraising team</h2>
             <p>Each week our tool searches public sources online for partners, customers, sponsors, grantors, and donors that match your goals. We’re built for small nonprofits who lack the resources to build a fundraising pipeline.</p>
           </div>
           <div class="d-hero-actions">
-            <a class="d-btn-hero-primary" href={SIGNIN}>Join the Waitlist</a>
+            <a class="d-btn-hero-primary" {...WAITLIST}>Join the Waitlist</a>
             <a class="d-btn-hero-ghost" href="#d-how">Learn More</a>
           </div>
         </div>
         <div class="d-hero-media">
           <div class="d-hero-circle">
-            <Image src={heroPhoto} alt="A nonprofit team working together" width={500} height={500} format="webp" quality={80} fetchpriority="high" loading="eager" />
+            <Image src={heroPhoto} alt="A nonprofit team working together" width={500} height={500} format="webp" quality={72} fetchpriority="high" loading="eager" />
           </div>
           <img class="d-hero-badge" src="/landing/hero-spark.svg" alt="" width="173" height="173" />
         </div>
@@ -194,10 +226,10 @@ const graph = [
           {dStats.map((s) => (
             <li class="d-stat">
               <div class="d-stat-body">
-                <p class="d-stat-fig">{s.figure}</p>
+                <h3 class="d-stat-fig">{s.figure}</h3>
                 <p class="d-stat-label">{s.label}</p>
               </div>
-              <a class="d-stat-src" href={s.href} rel="nofollow noopener" target="_blank">Source</a>
+              <a class="d-stat-src" href={s.href} rel="nofollow noopener" target="_blank" aria-label={`Source: ${s.source} (opens in a new tab)`}>Source</a>
             </li>
           ))}
         </ul>
@@ -249,7 +281,7 @@ const graph = [
         </div>
         <ul class="d-portraits" role="list" aria-label="People served by small nonprofits">
           {portraits.map((src) => (
-            <li><img src={src} alt="" width="100" height="100" loading="lazy" /></li>
+            <li><Image src={src} alt="" width={200} height={200} format="webp" quality={68} loading="lazy" /></li>
           ))}
         </ul>
       </section>
@@ -299,7 +331,7 @@ const graph = [
             <h2 id="d-early-title">Get early access</h2>
             <p>We’re looking for small nonprofits to use our tool and help it improve. Join our waitlist so that we can invite you to our tool when we launch our public beta.</p>
           </div>
-          <a class="d-btn-hero-primary" href={SIGNIN}>Join the Waitlist</a>
+          <a class="d-btn-hero-primary" {...WAITLIST}>Join the Waitlist</a>
         </div>
       </section>
     </div>
@@ -309,12 +341,12 @@ const graph = [
       <!-- Hero -->
       <section class="m-hero" aria-labelledby="m-hero-title">
         <div class="m-hero-intro">
-          <p class="m-hero-title" id="m-hero-title">Find nonprofit funders without a fundraising team</p>
+          <h2 class="m-hero-title" id="m-hero-title">Find nonprofit funders without a fundraising team</h2>
           <p class="m-lede">Each week our tool searches public sources online for partners, customers, sponsors, grants, and donors that match your goals. We’re built for small nonprofits who lack the resources to build a fundraising pipeline.</p>
         </div>
         <div class="m-media" aria-hidden="true"></div>
         <div class="m-hero-actions">
-          <a class="m-btn-primary" href={SIGNIN}>Join the Waitlist</a>
+          <a class="m-btn-primary" {...WAITLIST}>Join the Waitlist</a>
           <a class="m-btn-ghost" href="#m-how">Learn More</a>
         </div>
       </section>
@@ -325,10 +357,10 @@ const graph = [
         <ul class="m-stats-list" role="list">
           {mStats.map((s) => (
             <li class="m-stat">
-              <p class="m-stat-fig">{s.figure}</p>
+              <h3 class="m-stat-fig">{s.figure}</h3>
               <p class="m-stat-label">{s.label}</p>
               {s.href
-                ? <a class="m-stat-src" href={s.href} rel="nofollow noopener" target="_blank">Source</a>
+                ? <a class="m-stat-src" href={s.href} rel="nofollow noopener" target="_blank" aria-label={`Source: ${s.source} (opens in a new tab)`}>Source</a>
                 : <span class="m-stat-src">Source</span>}
             </li>
           ))}
@@ -362,7 +394,7 @@ const graph = [
         </div>
         <ul class="m-portraits" role="list" aria-label="People served by small nonprofits">
           {portraits.map((src) => (
-            <li><img src={src} alt="" width="100" height="100" loading="lazy" /></li>
+            <li><Image src={src} alt="" width={200} height={200} format="webp" quality={68} loading="lazy" /></li>
           ))}
         </ul>
       </section>
@@ -416,7 +448,7 @@ const graph = [
           <h2 class="m-h2" id="m-early-title">Get early access</h2>
           <p class="m-lede">We’re looking for small nonprofits to use our tool and help it improve. Join our waitlist so that we can invite you to our tool when we launch our public beta.</p>
         </div>
-        <a class="m-btn-primary" href={SIGNIN}>Join our Waitlist</a>
+        <a class="m-btn-primary" {...WAITLIST}>Join our Waitlist</a>
       </section>
     </div>
   </main>
@@ -435,7 +467,7 @@ const graph = [
         <nav class="d-footer-col" aria-label="Site">
           <a href="/">Home</a>
           <a href="#built">About</a>
-          <a href={SIGNIN}>Join the Waitlist</a>
+          <a {...WAITLIST}>Join the Waitlist</a>
         </nav>
         <nav class="d-footer-col" aria-label="Community">
           <a href="#">Github</a>
@@ -461,7 +493,7 @@ const graph = [
         <nav class="m-footer-col" aria-label="Site and community">
           <a href="/">Home</a>
           <a href="#">Contact</a>
-          <a href={SIGNIN}>Join the Waitlist</a>
+          <a {...WAITLIST}>Join the Waitlist</a>
           <a href={SIGNIN}>Sign In</a>
           <a class="m-footer-gap" href="#">Github</a>
           <a href="#">LinkedIn</a>
@@ -476,6 +508,44 @@ const graph = [
       </div>
     </div>
   </footer>
+
+  {/* Waitlist popup loader: the ONLY client script on this page. The page stays zero-JS in
+      its initial response (AEO). On the first click of any waitlist CTA it lazily loads
+      Fillout's embed script from the pinned origin; Fillout then wires the open handler onto
+      our own button. No-JS visitors get the href fallback to the hosted form. ADR-0039. */}
+  <script is:inline id="waitlist-popup-loader">
+    (function () {
+      var SRC = "https://server.fillout.com/embed/v1/";
+      var loaded = false, loading = false, queue = [];
+      function load(cb) {
+        if (loaded) { cb(); return; }
+        queue.push(cb);
+        if (loading) return;
+        loading = true;
+        var s = document.createElement("script");
+        s.src = SRC;
+        s.async = true;
+        s.onload = function () { loaded = true; loading = false; queue.splice(0).forEach(function (f) { f(); }); };
+        s.onerror = function () { loading = false; queue.splice(0).forEach(function (f) { f(true); }); };
+        document.head.appendChild(s);
+      }
+      document.addEventListener("click", function (ev) {
+        var trigger = ev.target.closest('[data-fillout-embed-type="popup"]');
+        if (!trigger) return;
+        ev.preventDefault();          // suppress the href fallback while scripting is on
+        if (loaded) return;           // after first load Fillout's own handler opens it
+        load(function (failed) {
+          if (failed) { window.location.href = trigger.getAttribute("href"); return; }
+          var tries = 0;
+          (function open() {          // wait for Fillout to wire the trigger, then open
+            if (typeof trigger.onclick === "function") { trigger.onclick(ev); return; }
+            if (tries++ < 20) { setTimeout(open, 50); return; }
+            window.location.href = trigger.getAttribute("href");  // give up -> hosted form
+          })();
+        });
+      }, true);                       // capture phase: run before Fillout's element handler
+    })();
+  </script>
 </Base>
 
 <style>

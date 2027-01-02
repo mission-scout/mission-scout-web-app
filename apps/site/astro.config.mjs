@@ -14,6 +14,11 @@ export default defineConfig({
   build: {
     // Namespace hashed assets away from Next's /_next/* for the one-domain setup.
     assets: "_site",
+    // Inline ALL page CSS into the document <head> so no stylesheet is a render-blocking
+    // request (PageSpeed "render-blocking requests"). The marketing pages' CSS is small
+    // (~9 KiB), and inlining also removes the CSS->font request chain, so @font-face is
+    // discovered in the first response. Enforced by check-perf-budget.mjs.
+    inlineStylesheets: "always",
   },
   integrations: [sitemap()],
   vite: {

@@ -82,14 +82,29 @@ if (!/<meta\s+name=["']description["']/.test(html)) problems.push("missing meta 
 if (!/property=["']og:title["']/.test(html)) problems.push("missing og:title");
 if (!/name=["']twitter:card["']/.test(html)) problems.push("missing twitter:card");
 
-// --- Zero client JavaScript (answer engines do not run JS) ---
+// --- Client JavaScript policy (answer engines do not run JS) ---
+// Marketing pages ship their content with (almost) no client script. Exactly ONE small
+// inline script is allowed: the reviewed waitlist popup loader (id="waitlist-popup-loader"),
+// which lazy-loads Fillout's embed ONLY on a user click — so the initial response stays
+// content-complete and carries no third-party script. Everything else fails: any other
+// inline script, and ANY <script src> at all (including the loader itself if it gains a
+// src). See ADR-0039 and features/marketing/waitlist-popup.feature.
 const scripts = html.match(/<script\b[^>]*>/gi) || [];
-const jsScripts = scripts.filter((s) => !/application\/ld\+json/i.test(s));
-if (jsScripts.length > 0) {
+const isLd = (s) => /type=["']application\/ld\+json["']/i.test(s);
+const isLoader = (s) => /\bid=["']waitlist-popup-loader["']/.test(s) && !/\bsrc=/i.test(s);
+const loaderScripts = scripts.filter((s) => isLoader(s));
+const otherScripts = scripts.filter((s) => !isLd(s) && !isLoader(s));
+if (loaderScripts.length > 1) {
   problems.push(
-    `page ships ${jsScripts.length} client script(s); marketing pages must be zero-JS so content is in the first response`,
+    `page ships ${loaderScripts.length} #waitlist-popup-loader scripts; at most one inline loader is allowed`,
   );
 }
+if (otherScripts.length > 0) {
+  problems.push(
+    `page ships ${otherScripts.length} unexpected client script(s); marketing pages must be zero-JS except the one reviewed inline #waitlist-popup-loader (no third-party <script src> in the initial HTML)`,
+  );
+}
+const jsScripts = loaderScripts; // for the success summary below
 
 // --- JSON-LD @graph ---
 const ld = html.match(
