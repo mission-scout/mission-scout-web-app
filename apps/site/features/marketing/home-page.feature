@@ -20,11 +20,13 @@ Feature: Public marketing home page
     And a clear primary call to action to join the waitlist
 
   @category:happy @severity:medium
-  Scenario: The primary call to action leads to the app sign-in
-    # The "Join the Waitlist" controls point at the app's Google sign-in over HTTPS.
+  Scenario: The primary call to action opens the waitlist form
+    # The "Join the Waitlist" controls open the Fillout waitlist popup in-page (ADR-0039);
+    # with JavaScript disabled they fall back to the hosted form. Full behaviour and its
+    # security invariants are specified in waitlist-popup.feature.
     Given a visitor opens the home page
     When they activate a "Join the Waitlist" call to action
-    Then they are taken to the Mission Scout app sign-in at https://app.missionscout.org/sign-in
+    Then the Mission Scout waitlist form opens for them to fill in
 
   @category:boundary @severity:medium
   Scenario: The page is usable on a small screen

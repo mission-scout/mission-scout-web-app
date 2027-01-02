@@ -17,7 +17,7 @@ interface Props {
   ogImage?: string;
 }
 
-const { title, description, graph = [], ogImage = "/landing/hero-photo.png" } = Astro.props;
+const { title, description, graph = [], ogImage = "/landing/hero-photo.jpg" } = Astro.props;
 
 const site = Astro.site ?? new URL("https://www.missionscout.org");
 const canonical = new URL(Astro.url.pathname, site).href;

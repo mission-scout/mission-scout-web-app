@@ -223,7 +223,7 @@ jobs:
       - name: Install marketing-site deps
         run: npm ci
         working-directory: apps/site
-      - name: Build + AEO drift checks + discrimination tests
+      - name: Build + AEO/perf-budget drift checks + discrimination tests
         run: npm run verify
         working-directory: apps/site
 
