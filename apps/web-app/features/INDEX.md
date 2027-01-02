@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**67** scenario(s) total.
+**73** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,11 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | health | System health summary | A dependency that is down reports degraded | internal | health-summary | error | reliability | high | covered |
 | health | System health summary | All dependencies up reports ok | internal | health-summary | happy | reliability | high | covered |
 | health | System health summary | No dependency checks reports ok | internal | health-summary | empty-overflow | reliability | low | covered |
+| security | Refuse automated traffic on the mutation endpoints | A bot is still refused even when the verdict is also marked bypassed | anonymous | bot-protection | negative | security | high | covered |
+| security | Refuse automated traffic on the mutation endpoints | A detected bot is refused at the mutation endpoint | anonymous | bot-protection | permission | security | high | covered |
+| security | Refuse automated traffic on the mutation endpoints | A human beginning sign-in is allowed through | anonymous | bot-protection | happy | security | high | covered |
+| security | Refuse automated traffic on the mutation endpoints | A verdict BotID could not evaluate does not lock real users out | anonymous | bot-protection | boundary | security | medium | covered |
+| security | Refuse automated traffic on the mutation endpoints | Even a verified crawler is refused on a mutation endpoint | user | bot-protection | adverse | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | A secure origin force-upgrades any insecure subresource request | user | security-headers | happy | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | An HTTP origin does not force-upgrade its subresources | user | security-headers | edge | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | An inline script without the nonce is not allowed to run | user | security-headers | negative | security | critical | covered |
@@ -43,6 +48,7 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | security | Protect every screen with security headers and a strict content policy | Every screen carries a strict nonce-based content security policy | user | security-headers | happy | security | critical | covered |
 | security | Protect every screen with security headers and a strict content policy | Framing the app is denied on every screen | user | security-headers | boundary | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | No referrer is leaked to an outside site | user | security-headers | boundary | security | medium | covered |
+| security | Protect every screen with security headers and a strict content policy | Powerful device features are denied and the legacy XSS auditor is off | user | security-headers | boundary | security | medium | covered |
 | security | Protect every screen with security headers and a strict content policy | Transport is pinned to HTTPS at preload strength and MIME sniffing is refused | user | security-headers | happy | security | high | covered |
 | security | Block known-bad bots by user agent at the edge | A known-bad scraper is blocked at the edge | anonymous | ua-blocklist | happy | security | high | covered |
 | security | Block known-bad bots by user agent at the edge | A real browser is allowed through | user | ua-blocklist | negative | security | critical | covered |

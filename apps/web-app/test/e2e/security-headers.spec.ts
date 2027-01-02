@@ -38,6 +38,10 @@ for (const path of SCREENS) {
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["referrer-policy"]).toBe("no-referrer");
     expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["permissions-policy"]).toBe(
+      "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    );
+    expect(headers["x-xss-protection"]).toBe("0");
     const hsts = headers["strict-transport-security"] ?? "";
     expect(hsts).toContain("max-age=63072000");
     expect(hsts).toContain("includeSubDomains");

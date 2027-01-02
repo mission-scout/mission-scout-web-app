@@ -55,6 +55,7 @@ jobs:
           - { name: auth-provider, run: npm run check:auth-provider }
           - { name: owasp-lints, run: npm run check:owasp }
           - { name: security-coverage, run: npm run check:security-coverage }
+          - { name: next-public-secrets, run: npm run check:next-public }
           - { name: gherkin-valid, run: node scripts/check-gherkin-valid.mjs }
           - { name: bdd-tags, run: node scripts/check-bdd-tags.mjs }
           - { name: bdd-datastore, run: node scripts/gen-bdd-index.mjs --check }

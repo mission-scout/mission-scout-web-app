@@ -33,6 +33,10 @@ const REGISTRY = [
   { check: "scripts/check-owasp-lints.mjs", test: "test/unit/check-owasp-lints.test.ts" },
   { check: "scripts/check-security-coverage.mjs", test: "test/unit/check-security-coverage.test.ts" },
   { check: "scripts/check-auth-provider.mjs", test: "test/unit/check-auth-provider.test.ts" },
+  {
+    check: "scripts/check-next-public-secrets.mjs",
+    test: "test/unit/check-next-public-secrets.test.ts",
+  },
   { check: "scripts/check-adr.mjs", test: "test/unit/check-adr.test.ts" },
   {
     check: "scripts/check-csp-dynamic-pages.mjs",

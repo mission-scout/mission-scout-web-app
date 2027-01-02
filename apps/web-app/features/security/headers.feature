@@ -36,6 +36,12 @@ Feature: Protect every screen with security headers and a strict content policy
     Then strict transport security is sent at preload strength
     And content type sniffing is refused
 
+  @audience:user @usecase:security-headers @category:boundary @severity:medium @adr:0034 @owasp:HTTP_Headers
+  Scenario: Powerful device features are denied and the legacy XSS auditor is off
+    Given the security policy is built for a production response
+    Then the powerful browser features the app never uses are denied
+    And the legacy browser XSS auditor is disabled in favour of the content policy
+
   @audience:user @usecase:security-headers @category:happy @severity:high @adr:0023 @owasp:Content_Security_Policy
   Scenario: A secure origin force-upgrades any insecure subresource request
     Given the security policy is built for a production response

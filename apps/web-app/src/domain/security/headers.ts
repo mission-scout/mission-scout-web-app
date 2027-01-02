@@ -95,6 +95,14 @@ export function buildContentSecurityPolicy(
  * - HSTS at full preload strength (two years, `includeSubDomains`, `preload`);
  *   repo ADR-0031.
  * - `X-Content-Type-Options: nosniff` everywhere.
+ * - `Permissions-Policy` denies camera, microphone, geolocation, and interest
+ *   cohorts: the app requests none of these, so the browser refuses any script
+ *   that tries to reach them (repo ADR-0034; OWASP HTTP Headers cheat sheet).
+ * - `X-XSS-Protection: 0` deliberately DISABLES the legacy browser XSS auditor.
+ *   The nonce-based CSP above is the real cross-site-scripting defense; the legacy
+ *   auditor is unmaintained and has itself introduced information-leak and
+ *   false-positive bugs, so OWASP recommends the value `0`, never `1; mode=block`
+ *   (repo ADR-0034; OWASP HTTP Headers cheat sheet).
  */
 export function staticSecurityHeaders(
   { hstsMaxAgeSeconds }: { hstsMaxAgeSeconds: number } = {
@@ -110,6 +118,10 @@ export function staticSecurityHeaders(
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    // 0 disables the legacy XSS auditor in favour of the CSP above (OWASP HTTP
+    // Headers cheat sheet; repo ADR-0034). Never "1; mode=block".
+    "X-XSS-Protection": "0",
     "Strict-Transport-Security": `max-age=${hstsMaxAgeSeconds}; includeSubDomains${preload}`,
   };
 }

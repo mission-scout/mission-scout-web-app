@@ -78,6 +78,18 @@ Then("content type sniffing is refused", () => {
   assert.equal(headers["X-Content-Type-Options"], "nosniff");
 });
 
+Then("the powerful browser features the app never uses are denied", () => {
+  assert.equal(
+    headers["Permissions-Policy"],
+    "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+  );
+});
+
+Then("the legacy browser XSS auditor is disabled in favour of the content policy", () => {
+  // OWASP: the value must be "0", never "1; mode=block" (repo ADR-0034).
+  assert.equal(headers["X-XSS-Protection"], "0");
+});
+
 Then("eval is permitted for the development error overlay", () => {
   assert.ok(policy.includes("unsafe-eval"), "dev policy should allow eval");
 });
