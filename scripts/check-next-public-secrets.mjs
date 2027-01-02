@@ -57,11 +57,15 @@ const SECRET_TOKENS = [
   "PRIVATE",
   "TOKEN",
 ];
-// A NEXT_PUBLIC_ identifier: the prefix plus an UPPER_SNAKE suffix.
-const NEXT_PUBLIC = /\bNEXT_PUBLIC_([A-Z0-9_]+)\b/g;
+// A NEXT_PUBLIC_ identifier. The `NEXT_PUBLIC_` PREFIX is exact (Next.js inlines
+// only that literal prefix), but the SUFFIX may be MIXED CASE and Next.js still
+// inlines its value, so match any case in the suffix and compare case-insensitively
+// below. Without this a name like `NEXT_PUBLIC_Stripe_SECRET_KEY` would slip past.
+const NEXT_PUBLIC = /\bNEXT_PUBLIC_([A-Za-z0-9_]+)\b/g;
 
 function isSecretShaped(suffix) {
-  return SECRET_TOKENS.find((t) => suffix.includes(t));
+  const upper = suffix.toUpperCase();
+  return SECRET_TOKENS.find((t) => upper.includes(t));
 }
 
 function walk(dir) {

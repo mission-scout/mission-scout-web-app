@@ -61,6 +61,14 @@ describe("check-next-public-secrets gate (howtoharden 6.4, ADR-0034)", () => {
     }
   });
 
+  it("FAILS a MIXED-CASE secret-shaped name Next.js still inlines (exit 1)", () => {
+    // Next.js inlines NEXT_PUBLIC_ vars regardless of the suffix case, so the gate
+    // must not be fooled by NEXT_PUBLIC_Stripe_SECRET_KEY (regression: the suffix
+    // was once matched uppercase-only). Flagged by Vercel agent review on PR #23.
+    withSrc(`const k = process.env.NEXT_PUBLIC_Stripe_SECRET_KEY;\n`);
+    expect(run()).toBe(1);
+  });
+
   it("FAILS a secret-shaped name in a committed .env example (exit 1)", () => {
     withSrc(`export const ok = true;\n`);
     writeFileSync(join(root, ".env.example"), `NEXT_PUBLIC_JWT_SECRET=changeme\n`);
