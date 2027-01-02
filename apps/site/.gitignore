@@ -3,5 +3,9 @@ dist/
 .astro/
 node_modules/
 
+# Playwright (a11y / cross-browser)
+playwright-report/
+test-results/
+
 # Vercel
 .vercel/

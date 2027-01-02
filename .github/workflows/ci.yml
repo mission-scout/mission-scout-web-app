@@ -210,6 +210,29 @@ jobs:
         run: npm run verify
         working-directory: apps/site
 
+  # Marketing site accessibility + cross-browser — axe (WCAG 2.2 Level A + AA) in Chromium,
+  # Firefox, and WebKit against the built site (repo ADR-0028, UC-86). The checklist-to-check
+  # map is apps/site/docs/wcag-checklist-coverage.md.
+  marketing-a11y:
+    name: marketing-a11y
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/site/package-lock.json
+      - name: Install marketing-site deps
+        run: npm ci
+        working-directory: apps/site
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: apps/site
+      - name: Accessibility + cross-browser (axe, WCAG 2.2 A/AA)
+        run: npm run test:a11y
+        working-directory: apps/site
+
   # Aggregate check: green only when every gate above passed. This keeps the single
   # "ci" required status check working, so branch protection needs no change while
   # the 25 granular checks become visible. `if: always()` so it runs even after a
@@ -226,6 +249,7 @@ jobs:
       - build
       - e2e
       - marketing-site
+      - marketing-a11y
     if: always()
     runs-on: ubuntu-latest
     steps:

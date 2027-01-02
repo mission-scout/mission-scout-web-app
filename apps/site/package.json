@@ -12,6 +12,7 @@
     "check:aeo": "node scripts/check-aeo.mjs --dir dist",
     "check:tokens": "node scripts/check-token-parity.mjs",
     "test": "node --test",
+    "test:a11y": "playwright test",
     "verify": "npm run build && npm run check:aeo && npm run check:tokens && npm run test"
   },
   "dependencies": {
@@ -24,6 +25,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "typescript": "^5.7.0"
   }
 }
