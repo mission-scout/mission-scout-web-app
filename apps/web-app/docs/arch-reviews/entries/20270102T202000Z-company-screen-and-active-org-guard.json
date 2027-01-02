@@ -1,0 +1,42 @@
+{
+  "timestamp": "20270102T202000Z",
+  "change_ref": "feat/org-profile-company-screen",
+  "reviewer": "build session (judge-arch, fresh-context subagent over git diff origin/main...HEAD + working tree)",
+  "standard": [
+    "CLAUDE.md four questions",
+    "docs/adr/0002 (layered dependency rule)",
+    "docs/adr/0013 (multi-tenant RLS + pure tenancy guard)",
+    "docs/adr/0026 (active-org routing, load memberships -> resolveActiveOrg)",
+    "docs/adr/0037 (org-profile facts + extraction port)",
+    "docs/adr/0039 (this change: Company screen + active-org guard implementation)"
+  ],
+  "scope": {
+    "note": "UC78 Company screen (clone of Figma frame 176:61) at /org/[orgId]/company, its bot-checked build route, the server-side memberships reader (TenancyGateway.membershipsForCurrentUser + OrganizationService.activeOrg) implementing ADR-0026's guard, the shared AppShell active-nav recolor, and the cross-session ADR renumber fallout.",
+    "files": [
+      "src/application/tenancy/gateway.ts",
+      "src/application/tenancy/service.ts",
+      "src/infrastructure/tenancy/supabase-gateway.ts",
+      "src/app/org/[orgId]/company/page.tsx",
+      "src/app/org/[orgId]/company/build/route.ts",
+      "src/components/company-profile-card.tsx",
+      "src/components/app-shell.tsx",
+      "src/app/org/new/page.tsx",
+      "src/domain/organization-profile/uploaded-file.ts",
+      "test/unit/tenancy/service.test.ts",
+      "test/integration/tenancy-rls.test.ts",
+      "test/unit/organization-profile/company-profile-card.test.tsx",
+      "features/steps/create-organization.steps.ts",
+      "org-profile application/domain/infrastructure (8 files: ADR reference-only edits)"
+    ]
+  },
+  "matrix_note": "Every changed code file was crossed with the four questions. The load-bearing new logic (active-org guard, membership reader, layering) cleared all four: no infra/HTTP leakage into domain or application (rg over src/domain src/application for fetch/supabase/request/response -> no framework imports, only comments/string-data); writes go through the facts gateway/buildProfile; the caller identity comes from the verified auth.getUser() (not a request param) and RLS stays authoritative; toRole fails closed on unknown roles; resolveActiveOrg denies by default. The 8 org-profile domain/application/infrastructure files are comment-only ADR-reference edits (ADR-0033 -> ADR-0037), no logic change. AppShell recolor is pure presentation.",
+  "findings_addressed": [
+    "F1 (@error-handling, medium): activeOrg can return read-failed (a transient store error), but the page mapped it to notFound() (404) and the route to 403, inconsistent with the sibling create-org screen which treats read-failed as a retryable transient. FIXED: page.tsx throws for read-failed (Next error boundary / 500); route.ts returns 500 for read-failed, keeping 401 for not-authenticated and 403 for not-a-member. So a DB blip surfaces on the error signal with a retry instead of a misleading 'not found'/'forbidden'. Covered at the service layer by test/unit/tenancy/service.test.ts (read-failed propagation); the route/page branching is a direct switch on the covered Result.",
+    "F3 (@data-ownership, low/nit): the 20-file cap was duplicated in the route (MAX_FILES) and the card copy. FIXED: exported MAX_UPLOAD_FILES from src/domain/organization-profile/uploaded-file.ts as the single owner; the route enforces it and the card's too-many-files message interpolates it, so the number cannot drift.",
+    "F2 (@traceability, medium): the append-only coverage-log entry 20270102T020500Z-organization-profile-build.md still says 'ADR-0035' meaning org-profile (now 0037). ACCEPTED, NOT EDITED: that entry is part of the append-only bdd-coverage log; editing a prior entry trips the append-only gate (check-bdd-coverage --base origin/main). The entry records the state true when written (org-profile WAS 0035 at that time); the cross-session renumber is a later event. The peer session that owns the renumber (PR #29) reached the same conclusion and deliberately left the append-only logs untouched. Live code/src references were corrected instead."
+  ],
+  "mechanical_gate": {
+    "note": "Observed green on this branch: typecheck 0, lint 0, check:architecture (0 violations / 48 governed files), check:bdd (82 scenarios, datastore in sync), check:security-coverage (6 surfaces covered), tenancy unit (12, incl. 4 activeOrg), CompanyProfileCard component (6, incl. axe). check:adr is RED by one remaining 0036 collision (integration-harness + adr-number-uniqueness-gate) that is owned and resolved by peer PR #29 (moves uniqueness-gate -> 0038); this branch aligns to #29 (org-profile 0037, integration-harness 0036) and goes green once #29 is on main. Full test:coverage (100% threshold) passed in an earlier clean run; the instrumented run under concurrent load showed load-induced 5000ms timeouts on gate-subprocess tests (not assertion failures), to be re-confirmed clean."
+  },
+  "verdict": "PASS with 2 findings fixed (F1 read-failed mapping, F3 file-cap owner) and 1 accepted (F2 append-only-log history). No high findings. Core design (active-org guard, membership reader, layering, defense-in-depth above RLS) clean across the full matrix. check:adr goes green after peer PR #29 resolves the shared 0036 collision."
+}

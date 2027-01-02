@@ -22,9 +22,9 @@ import { cn } from "cn";
 //
 // Scope note (repo ADR-0022): the sidebar links point at screens that do not exist
 // yet, so they are non-navigating placeholders (aria-disabled), except the active
-// "Company" item for this create-org area. The sidebar is hidden below lg and the
-// content goes full width; a mobile nav drawer and wiring the real signed-in user
-// into the account control are tracked follow-ups. Nothing here collects input or
+// "Company" item for this create-org / company area. The sidebar is hidden below lg
+// and the content goes full width; a mobile nav drawer and wiring the real signed-in
+// user into the account control are tracked follow-ups. Nothing here collects input or
 // makes a decision — it is layout.
 
 interface NavItem {
@@ -87,12 +87,13 @@ function SidebarNav() {
                 <span>{item.label}</span>
               </>
             );
-            // Active item: an inverted black pill with a white icon + label (the
-            // design's strict two-tone active state); others are quiet until hover.
+            // Active item: a soft grey highlight (#eff2f5) with the label and icon
+            // in the foreground ink (the Company frame 176:61 active state); others
+            // are quiet until hover.
             const classes = cn(
               "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm",
               item.active
-                ? "bg-foreground font-medium text-background"
+                ? "bg-[#eff2f5] font-medium text-foreground"
                 : "text-foreground/80 hover:bg-muted hover:text-foreground",
             );
             return item.active ? (

@@ -11,6 +11,7 @@ import type {
   TenancyGatewayError,
 } from "@/application/tenancy/gateway";
 import type { OrganizationProfile } from "@/domain/tenancy/organization";
+import type { Membership } from "@/domain/tenancy/membership";
 
 // A fake TenancyGateway standing in for the Supabase create_organization RPC. A
 // working store echoes the already-validated, normalized profile with a fresh id,
@@ -33,6 +34,12 @@ class ScenarioGateway implements TenancyGateway {
       country: profile.country,
       region: profile.region,
     });
+  }
+  // Not exercised by the create-org scenarios; present to satisfy the port.
+  async membershipsForCurrentUser(): Promise<
+    Result<readonly Membership[], TenancyGatewayError>
+  > {
+    return ok([]);
   }
 }
 

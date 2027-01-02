@@ -1,5 +1,5 @@
 // Application layer: the port to the organization-profile facts store (UC78; the
-// organization_profile_facts table + its member-scoped RLS, repo ADR-0033). The Supabase
+// organization_profile_facts table + its member-scoped RLS, repo ADR-0037). The Supabase
 // adapter in src/infrastructure IMPLEMENTS this; the service is unit-tested with a fake,
 // so Postgres stays replaceable and the use-case logic holds no SQL. Every call runs as
 // the signed-in member through RLS, so a member can only ever read or propose facts for

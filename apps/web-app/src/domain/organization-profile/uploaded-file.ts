@@ -32,6 +32,13 @@ export interface ValidatedUpload {
  */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
+/**
+ * The most files one build accepts at once, so a flood of parts cannot tie up a request.
+ * The single owner of the cap: the HTTP boundary enforces it and the UI copy cites it, so
+ * the number cannot drift between them.
+ */
+export const MAX_UPLOAD_FILES = 20;
+
 /** The document types the extractor can read. A type outside this set is refused. */
 export const ALLOWED_UPLOAD_TYPES: ReadonlySet<string> = new Set([
   "application/pdf",

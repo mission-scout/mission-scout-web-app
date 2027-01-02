@@ -7,17 +7,29 @@ import type {
   TenancyGatewayError,
 } from "@/application/tenancy/gateway";
 import type { OrganizationProfile } from "@/domain/tenancy/organization";
+import type { Membership } from "@/domain/tenancy/membership";
 
 class FakeTenancyGateway implements TenancyGateway {
   public lastProfile: OrganizationProfile | null = null;
   public calls = 0;
-  constructor(private readonly result: Result<Organization, TenancyGatewayError>) {}
+  constructor(
+    private readonly result: Result<Organization, TenancyGatewayError>,
+    private readonly memberships: Result<
+      readonly Membership[],
+      TenancyGatewayError
+    > = ok([]),
+  ) {}
   async createOrganization(
     profile: OrganizationProfile,
   ): Promise<Result<Organization, TenancyGatewayError>> {
     this.calls += 1;
     this.lastProfile = profile;
     return this.result;
+  }
+  async membershipsForCurrentUser(): Promise<
+    Result<readonly Membership[], TenancyGatewayError>
+  > {
+    return this.memberships;
   }
 }
 
@@ -123,5 +135,44 @@ describe("OrganizationService.createOrganization", () => {
     });
     expect(isErr(result)).toBe(true);
     if (isErr(result)) expect(result.error).toBe("create-failed");
+  });
+});
+
+describe("OrganizationService.activeOrg", () => {
+  it("returns the caller's membership for an org they belong to", async () => {
+    const gateway = new FakeTenancyGateway(
+      ok(anOrg),
+      ok([
+        { orgId: "org-1", role: "admin" },
+        { orgId: "org-2", role: "member" },
+      ]),
+    );
+    const result = await new OrganizationService(gateway).activeOrg("org-2");
+    expect(isOk(result)).toBe(true);
+    if (isOk(result)) expect(result.value).toEqual({ orgId: "org-2", role: "member" });
+  });
+
+  it("refuses an org the caller is not a member of", async () => {
+    const gateway = new FakeTenancyGateway(
+      ok(anOrg),
+      ok([{ orgId: "org-1", role: "admin" }]),
+    );
+    const result = await new OrganizationService(gateway).activeOrg("org-unknown");
+    expect(isErr(result)).toBe(true);
+    if (isErr(result)) expect(result.error).toBe("not-a-member");
+  });
+
+  it("refuses when no user is signed in", async () => {
+    const gateway = new FakeTenancyGateway(ok(anOrg), err("not-authenticated"));
+    const result = await new OrganizationService(gateway).activeOrg("org-1");
+    expect(isErr(result)).toBe(true);
+    if (isErr(result)) expect(result.error).toBe("not-authenticated");
+  });
+
+  it("propagates a read failure as a value", async () => {
+    const gateway = new FakeTenancyGateway(ok(anOrg), err("read-failed"));
+    const result = await new OrganizationService(gateway).activeOrg("org-1");
+    expect(isErr(result)).toBe(true);
+    if (isErr(result)) expect(result.error).toBe("read-failed");
   });
 });

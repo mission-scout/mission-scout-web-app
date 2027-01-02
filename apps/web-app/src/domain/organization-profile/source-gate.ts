@@ -18,7 +18,7 @@
 // Honest limit (adequacy): a string-level gate cannot by itself stop DNS rebinding or a
 // public hostname that resolves to a private IP; the fetching adapter must ALSO pin the
 // resolved IP and re-check it at connect time. That runtime check is the adapter's
-// responsibility (recorded in repo ADR-0033); this pure gate is the first, testable
+// responsibility (recorded in repo ADR-0037); this pure gate is the first, testable
 // layer, not the whole defense.
 
 import { ok, err, type Result } from "@/domain/result";

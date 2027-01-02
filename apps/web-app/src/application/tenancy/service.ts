@@ -10,6 +10,11 @@ import {
   type OrganizationProfileInput,
   type OrgProfileError,
 } from "@/domain/tenancy/organization";
+import {
+  resolveActiveOrg,
+  type Membership,
+  type TenancyDenial,
+} from "@/domain/tenancy/membership";
 import type {
   Organization,
   TenancyGateway,
@@ -18,6 +23,9 @@ import type {
 
 /** Creating an organization fails either at input validation or at the gateway. */
 export type CreateOrganizationError = OrgProfileError | TenancyGatewayError;
+
+/** Resolving the active organization fails at the gateway, or because the user is not a member. */
+export type ActiveOrgError = TenancyGatewayError | TenancyDenial;
 
 export class OrganizationService {
   constructor(private readonly gateway: TenancyGateway) {}
@@ -34,5 +42,18 @@ export class OrganizationService {
     const profile = validateOrganizationProfile(input);
     if (isErr(profile)) return profile;
     return this.gateway.createOrganization(profile.value);
+  }
+
+  /**
+   * Resolve the membership that lets the current signed-in user act in `orgId`, or the
+   * reason they may not. Reads the caller's own memberships, then applies the pure
+   * `resolveActiveOrg` guard (defense-in-depth above RLS, repo ADR-0013). "not-a-member"
+   * means the org is not one the caller belongs to (or does not exist, from the caller's
+   * view); "not-authenticated" means no signed-in user. Never throws.
+   */
+  async activeOrg(orgId: string): Promise<Result<Membership, ActiveOrgError>> {
+    const memberships = await this.gateway.membershipsForCurrentUser();
+    if (isErr(memberships)) return memberships;
+    return resolveActiveOrg(memberships.value, orgId);
   }
 }

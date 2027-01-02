@@ -9,6 +9,7 @@
 
 import type { Result } from "@/domain/result";
 import type { OrganizationProfile } from "@/domain/tenancy/organization";
+import type { Membership } from "@/domain/tenancy/membership";
 
 /** An organization as the data store returns it after creation. */
 export interface Organization {
@@ -21,7 +22,7 @@ export interface Organization {
 }
 
 /** Why a tenancy gateway call could not complete. */
-export type TenancyGatewayError = "not-authenticated" | "create-failed";
+export type TenancyGatewayError = "not-authenticated" | "create-failed" | "read-failed";
 
 /** The boundary to the organization/membership store (Supabase Postgres + RLS). */
 export interface TenancyGateway {
@@ -34,4 +35,13 @@ export interface TenancyGateway {
   createOrganization(
     profile: OrganizationProfile,
   ): Promise<Result<Organization, TenancyGatewayError>>;
+
+  /**
+   * The memberships of the CURRENT signed-in user. Used by the application to resolve
+   * which organization a request may act in (`resolveActiveOrg`), the defense-in-depth
+   * layer above RLS (repo ADR-0013). Fails closed: "not-authenticated" when no user is
+   * signed in, "read-failed" on any other store error. Scoped to the caller's own rows,
+   * never another member's.
+   */
+  membershipsForCurrentUser(): Promise<Result<readonly Membership[], TenancyGatewayError>>;
 }

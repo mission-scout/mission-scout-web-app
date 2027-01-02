@@ -15,7 +15,7 @@
 // A facet can relate to more than one readiness area in the catalog (e.g. "1 and 4");
 // for gap grouping each facet is assigned ONE primary area — the area that best fits
 // its group — recorded below with the catalog molecule it came from. That collapsing is
-// a documented modeling choice (repo ADR-0033), not new content.
+// a documented modeling choice (repo ADR-0037), not new content.
 
 /** The four areas every funder weighs (ADR-0059; the catalog's molecules). */
 export type ReadinessArea =
@@ -56,7 +56,7 @@ export interface ProfileFacet {
 }
 
 // The 30 org-ontology (facts) facets, verbatim from file 43. Grouped as in the catalog;
-// `area` is the documented primary-area assignment (ADR-0033).
+// `area` is the documented primary-area assignment (ADR-0037).
 export const FACET_CATALOG: readonly ProfileFacet[] = [
   // ── Identity and credibility (molecule 3 Credibility) ──────────────────────
   {

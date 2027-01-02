@@ -3,7 +3,7 @@
 // fact validation, readiness gaps) and two ports (the extractor, the facts store). Holds
 // no HTTP, cookie, or Supabase detail; depends on the domain only; unit-tested with
 // fakes to 100%. Extraction runs behind the ExtractionPort, so website reading + LLM
-// extraction can be wired in later without changing this logic (repo ADR-0033).
+// extraction can be wired in later without changing this logic (repo ADR-0037).
 //
 // The flow mirrors the task's acceptance criteria exactly: clear each source through the
 // gate (login-gated/banned/SSRF refused), validate each file (size/type), read the
