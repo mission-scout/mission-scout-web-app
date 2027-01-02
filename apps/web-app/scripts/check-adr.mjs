@@ -14,6 +14,8 @@
 //   - a Context section is present and non-trivial (>= 40 non-space chars)
 //   - a Consequences section is present
 //   - if MADR (has "Considered Options"), at least two options are listed
+// Per directory scanned:
+//   - no two ADRs share a number (compared by numeric value); see ADR-0036.
 //
 // Exit: 0 all pass; 1 one or more files fail; 2 bad usage / zero-scan (fail closed).
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -102,6 +104,23 @@ for (const target of args) {
     if (adrs.length === 0) {
       console.error(`check-adr: no ADR files (NNNN-*.md) in ${target} (zero-scan — fail closed)`);
       process.exit(2);
+    }
+    // Number-uniqueness: two ADRs must never share a number. This is the clash that
+    // motivated the rule (two 0032-*.md files merged to main at once); the per-file
+    // checks above validate each file in isolation and cannot see it. Compare by
+    // numeric value so 032 and 0032 also collide, not just identical prefixes.
+    const byNum = new Map();
+    for (const n of adrs) {
+      const num = parseInt(n.match(/^(\d+)/)[1], 10);
+      if (!byNum.has(num)) byNum.set(num, []);
+      byNum.get(num).push(n);
+    }
+    for (const [num, files] of [...byNum.entries()].sort((a, b) => a[0] - b[0])) {
+      if (files.length > 1) {
+        console.log(`FAIL  duplicate ADR number ${String(num).padStart(4, "0")} in ${target}`);
+        for (const f of files) console.log(`      - ${f}`);
+        failTotal++;
+      }
     }
     for (const n of adrs) report(join(target, n));
   } else {

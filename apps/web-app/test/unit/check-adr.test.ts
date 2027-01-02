@@ -107,4 +107,18 @@ describe("check-adr gate", () => {
     write("0100-another-decision.md", GOOD.replace("0099", "0100"));
     expect(run(dir)).toBe(0);
   });
+
+  it("FAILS two ADRs that share a number (exit 1)", () => {
+    // Each file is well-formed on its own; only the shared number is wrong.
+    write("0099-a-sample-decision.md", GOOD);
+    write("0099-a-clashing-decision.md", GOOD);
+    expect(run(dir)).toBe(1);
+  });
+
+  it("treats 0099 and 099 as the same number (exit 1)", () => {
+    // Compared by numeric value, so a short prefix still collides.
+    write("0099-a-sample-decision.md", GOOD);
+    write("099-short-prefix.md", GOOD);
+    expect(run(dir)).toBe(1);
+  });
 });
