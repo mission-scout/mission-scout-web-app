@@ -48,25 +48,25 @@ const dFeatures = [
     title: "Build intelligent strategy for your organization",
     text: "You no longer have to hire expert consultants to build better strategy. The data is at your fingertips with Mission Scout.",
     imgLeft: false,
-    pad: "p-64",
+    pad: "d-pad-even",
   },
   {
     title: "Find new potential sources of funding every week",
     text: "Tell us what matters. We find the best fits automatically every week from public sources.",
     imgLeft: true,
-    pad: "pt-128-pb-64",
+    pad: "d-pad-t128",
   },
   {
     title: "Forge new relationships",
     text: "Every kind of funding starts with a relationship. Mission Scout helps you start more of them. Discover grantors and partners who are willing to support your mission, and start the conversation.",
     imgLeft: false,
-    pad: "p-64",
+    pad: "d-pad-even",
   },
   {
     title: "Know which leads are worth your time",
     text: "Make strategic decisions based on real data that we find. Reach out to the leads you think offer the best fit.",
     imgLeft: true,
-    pad: "pt-64-pb-128",
+    pad: "d-pad-b128",
   },
 ];
 
@@ -682,14 +682,19 @@ const graph = [
     /* Feature sections (frames 66:5178, 430:28, 139:3, 66:5186) */
     .d-feature { background: #fff; }
     .d-feature .d-feature-row { display: flex; gap: 2.4rem; align-items: stretch; max-width: 72rem; margin-inline: auto; padding: 0 3.2rem; box-sizing: border-box; }
-    .d-feature-text { flex: 1 0 0; display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; }
+    .d-feature-text { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; }
     .d-feature-text h2 { margin: 0; font-size: 2.4rem; font-weight: 700; color: var(--color-ink); line-height: 1.1; }
     .d-feature-text p { margin: 0; font-family: var(--font-body); font-weight: 300; color: #000; font-size: 1rem; line-height: 1.55; }
     .d-feature .d-media { flex: 1 0 0; min-width: 0; }
     .d-img-left .d-feature-text { order: 2; }
-    .p-64 { padding-block: 3.2rem; }
-    .pt-128-pb-64 { padding-top: 6.4rem; padding-bottom: 3.2rem; }
-    .pt-64-pb-128 { padding-top: 3.2rem; padding-bottom: 6.4rem; }
+    /* Section vertical rhythm for the feature blocks. These set the full `padding`
+       shorthand (horizontal 0) on purpose: an earlier `.p-64` name collided with a
+       Tailwind `p-64` utility (padding:16rem) that added 320px of left/right padding and
+       shrank the row's container to 800px. The `d-`prefixed names can't collide with a
+       utility, and the explicit horizontal 0 is a second guard. */
+    .d-pad-even { padding: 3.2rem 0; }
+    .d-pad-t128 { padding: 6.4rem 0 3.2rem; }
+    .d-pad-b128 { padding: 3.2rem 0 6.4rem; }
 
     /* Get early access (frame 116:92) */
     .d-early { background: var(--color-surface-alt); }
