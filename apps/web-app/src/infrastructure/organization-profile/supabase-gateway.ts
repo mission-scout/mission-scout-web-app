@@ -12,7 +12,7 @@ import type {
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Infrastructure: the Supabase adapter implementing the ProfileFactsGateway port
-// (repo ADR-0033). Thin I/O over the organization_profile_facts table; the request's
+// (repo ADR-0037). Thin I/O over the organization_profile_facts table; the request's
 // session cookies bind the call, so every insert and select runs as the signed-in user
 // and the table's member-scoped RLS applies — a member can only read or propose facts
 // for an organization they belong to. Never throws; every failure is a Result value.

@@ -5,7 +5,7 @@
 // extraction, per the project infra plan) can be wired in later without touching the
 // use-case logic, and the service is unit-tested with a fake that returns canned facts.
 //
-// Contract the adapter MUST honor (recorded in repo ADR-0033):
+// Contract the adapter MUST honor (recorded in repo ADR-0037):
 //   - It is only ever given URLs the domain source gate already cleared
 //     (AllowedSourceUrl) and files the domain already validated (ValidatedUpload), so
 //     the SSRF and file-type checks happen before anything is fetched or read.

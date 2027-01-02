@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Discrimination test for the RLS-grant drift gate (ADR-0013/ADR-0035). The gate
+// Discrimination test for the RLS-grant drift gate (ADR-0013/ADR-0036). The gate
 // reads supabase/migrations/*.sql and test/integration/support/global-setup.ts
 // relative to its working directory, so each case runs the REAL gate as a
 // subprocess with cwd set to a fixture root holding those two files. It must PASS a

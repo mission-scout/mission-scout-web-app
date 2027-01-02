@@ -1,4 +1,4 @@
-# 0035 - Organization profile facts: review-gated draft store, extraction behind a port, SSRF source gate
+# 0037 - Organization profile facts: review-gated draft store, extraction behind a port, SSRF source gate
 
 - Status: Accepted
 - Date: 2027-01-02

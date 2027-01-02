@@ -236,4 +236,41 @@ describe("tenant data isolation (row-level security)", () => {
     );
     expect(rows).toEqual([]);
   });
+
+  // --- The active-org membership reader (SupabaseTenancyGateway.membershipsForCurrentUser)
+  // The adapter runs `select org_id, role from memberships where user_id = auth.uid()` as
+  // the signed-in caller. These prove the query the route guard depends on: it returns the
+  // caller's OWN membership(s) with the correct role, never a co-member's row, and nothing
+  // for a user who belongs to no organization (which resolveActiveOrg turns into
+  // "not-a-member", the route's 403).
+
+  it("the reader returns only the caller's own membership, with its role (not co-members)", async () => {
+    // USER_A and USER_M are both in orgA, so RLS makes the whole orgA roster visible to
+    // USER_A. The user_id filter is what narrows it to the caller's own row.
+    const rows = await actingAs({ userId: USER_A, role: "authenticated" }, (c) =>
+      c
+        .query("select org_id, role from memberships where user_id = $1", [USER_A])
+        .then((r) => r.rows),
+    );
+    expect(rows).toEqual([{ org_id: orgA, role: "admin" }]);
+  });
+
+  it("the reader reports a plain member's role as 'member'", async () => {
+    const rows = await actingAs({ userId: USER_M, role: "authenticated" }, (c) =>
+      c
+        .query("select org_id, role from memberships where user_id = $1", [USER_M])
+        .then((r) => r.rows),
+    );
+    expect(rows).toEqual([{ org_id: orgA, role: "member" }]);
+  });
+
+  it("the reader returns no membership for a signed-in user who belongs to no organization", async () => {
+    const stranger = randomUUID();
+    const rows = await actingAs({ userId: stranger, role: "authenticated" }, (c) =>
+      c
+        .query("select org_id, role from memberships where user_id = $1", [stranger])
+        .then((r) => r.rows),
+    );
+    expect(rows).toEqual([]);
+  });
 });

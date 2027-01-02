@@ -5,7 +5,7 @@ import type {
 } from "@/application/organization-profile/extraction-port";
 import type { ExtractedFact } from "@/domain/organization-profile/profile-fact";
 
-// Infrastructure: a deliberate PLACEHOLDER adapter for the ExtractionPort (repo ADR-0033).
+// Infrastructure: a deliberate PLACEHOLDER adapter for the ExtractionPort (repo ADR-0037).
 // Website reading (self-hosted Firecrawl) and LLM fact extraction (a US-hosted DeepSeek
 // model) are not stood up yet, so this adapter reads nothing and proposes no facts — it
 // always succeeds with an empty set. That is the honest runtime behaviour while the infra

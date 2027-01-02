@@ -5,7 +5,7 @@ import { OrganizationProfileService } from "@/application/organization-profile/s
 import { EMPTY_SOURCE_GATE_CONFIG } from "@/domain/organization-profile/source-gate";
 
 // Infrastructure: the composition root for the build-organization-profile use-case
-// (UC78, repo ADR-0033). Wires the Supabase facts adapter (bound to the request's
+// (UC78, repo ADR-0037). Wires the Supabase facts adapter (bound to the request's
 // cookies, so every call runs as the signed-in member under RLS), the placeholder
 // extraction adapter (replaced by Firecrawl + DeepSeek in a later slice), and the source
 // gate's banned-host list into the service, so a route handler or server action asks for

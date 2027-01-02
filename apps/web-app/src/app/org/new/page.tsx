@@ -44,6 +44,9 @@ const ERRORS: Record<CreateOrganizationError, { message: string; field?: string 
   "create-failed": {
     message: "We couldn't create your organization. Please try again.",
   },
+  "read-failed": {
+    message: "We couldn't reach your account just now. Please try again.",
+  },
 };
 
 function resolveError(

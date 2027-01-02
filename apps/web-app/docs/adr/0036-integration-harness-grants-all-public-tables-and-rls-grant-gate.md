@@ -4,7 +4,7 @@
 - Date: 2027-01-02
 - Deciders: Mission Scout owner (mdenner), this build session
 - Relates to: repo ADR-0013 (multi-tenant RLS; the integration harness applies the real
-  migrations against a throwaway Postgres and acts as `authenticated`/`anon`), repo ADR-0035
+  migrations against a throwaway Postgres and acts as `authenticated`/`anon`), repo ADR-0037
   (organization profile facts, the table whose RLS tests first hit this). Skills:
   `verifiable-quality-gates` (the gate is proven by a discrimination test), `skeptical-audit`.
 
