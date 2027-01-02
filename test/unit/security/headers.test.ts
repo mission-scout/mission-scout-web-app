@@ -114,6 +114,20 @@ describe("staticSecurityHeaders", () => {
     expect(h["X-Content-Type-Options"]).toBe("nosniff");
   });
 
+  it("denies sensor features the app never uses (Permissions-Policy)", () => {
+    expect(staticSecurityHeaders()["Permissions-Policy"]).toBe(
+      "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    );
+  });
+
+  it("disables the legacy XSS auditor with X-XSS-Protection: 0, never 1 (ADR-0034)", () => {
+    // OWASP: the legacy auditor introduced its own bugs; the CSP is the real
+    // defense, so the value must be exactly "0", never "1; mode=block".
+    const value = staticSecurityHeaders()["X-XSS-Protection"];
+    expect(value).toBe("0");
+    expect(value).not.toContain("1");
+  });
+
   it("sends HSTS at full preload strength by default (two years, includeSubDomains, preload)", () => {
     expect(HSTS_MAX_AGE_SECONDS).toBe(63_072_000);
     expect(staticSecurityHeaders()["Strict-Transport-Security"]).toBe(

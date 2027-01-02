@@ -22,6 +22,7 @@
     "check:shape": "node scripts/check-test-shape.mjs",
     "check:owasp": "node scripts/check-owasp-lints.mjs src",
     "check:security-coverage": "node scripts/check-security-coverage.mjs --config scripts/security-coverage.config.json src",
+    "check:next-public": "node scripts/check-next-public-secrets.mjs",
     "check:auth-provider": "node scripts/check-auth-provider.mjs",
     "check:adr": "node scripts/check-adr.mjs docs/adr",
     "check:csp-pages": "node scripts/check-csp-dynamic-pages.mjs",

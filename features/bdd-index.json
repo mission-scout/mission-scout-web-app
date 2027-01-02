@@ -1,22 +1,22 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 81,
+  "total": 82,
   "byDomain": {
     "auth": 27,
     "health": 3,
     "org-profile": 9,
-    "security": 18,
+    "security": 19,
     "tenancy": 24
   },
   "bySeverity": {
     "critical": 22,
     "high": 40,
-    "medium": 15,
+    "medium": 16,
     "low": 4
   },
   "byCategory": {
     "adverse": 7,
-    "boundary": 16,
+    "boundary": 17,
     "negative": 15,
     "happy": 24,
     "permission": 5,
@@ -731,6 +731,20 @@
       "feature": "Protect every screen with security headers and a strict content policy",
       "featureFile": "features/security/headers.feature",
       "scenario": "No referrer is leaked to an outside site",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "security-headers",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Protect every screen with security headers and a strict content policy",
+      "featureFile": "features/security/headers.feature",
+      "scenario": "Powerful device features are denied and the legacy XSS auditor is off",
       "audiences": [
         "user"
       ],
