@@ -29,17 +29,21 @@ export default async function setup({
     for (const file of migrations) {
       await client.query(readFileSync(resolve(MIGRATIONS_DIR, file), "utf8"));
     }
-    // 3) coarse privileges, as Supabase grants by default; RLS is the fine gate.
-    //    anon may SELECT (and sees 0 rows, since it is a member of nothing);
-    //    authenticated may also write (RLS still scopes writes to its own org).
+    // 3) coarse privileges, exactly as Supabase grants them by default; RLS is the
+    //    fine gate. Supabase's default privileges grant coarse table access to every
+    //    table in `public` (authenticated reads+writes, anon reads) and relies on RLS
+    //    to scope rows. We replicate that on ALL tables, not a hand-kept per-table
+    //    list: that way each table's RLS is what the suite actually tests, and a new
+    //    migration cannot silently regress to "permission denied for table X" because
+    //    someone forgot to add X here. A table that must be RPC-only simply ships no
+    //    permissive RLS policy, so the coarse grant is inert (the SECURITY DEFINER RPC
+    //    is still the only write path). anon gets SELECT only, so it can never write at
+    //    the coarse layer; RLS returns it 0 rows since it is a member of nothing.
     await client.query(`
       grant usage on schema public to authenticated, anon;
-      grant select on table public.organizations, public.memberships to anon;
-      grant select, insert, update, delete
-        on table public.organizations, public.memberships to authenticated;
-      -- Invitations: authenticated may read (RLS scopes it to an org's admins) for the
-      -- Pending tab; the invariant-bearing writes go through the SECURITY DEFINER RPCs.
-      grant select, insert, update on table public.invitations to authenticated;
+      grant select, insert, update, delete on all tables in schema public to authenticated;
+      grant select on all tables in schema public to anon;
+      grant usage, select on all sequences in schema public to authenticated;
     `);
   } finally {
     await client.end();

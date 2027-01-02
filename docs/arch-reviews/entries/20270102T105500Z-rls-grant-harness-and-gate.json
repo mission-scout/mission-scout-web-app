@@ -1,0 +1,73 @@
+{
+  "timestamp": "20270102T105500Z",
+  "change_ref": "feat/org-profile-foundation",
+  "reviewer": "build session (judge-arch, fresh pass over the RLS-grant fix)",
+  "standard": ["docs/adr/0035", "docs/adr/0013", "CLAUDE.md four questions", "verifiable-quality-gates (discriminating test)"],
+  "scope": {
+    "files": [
+      "test/integration/support/global-setup.ts",
+      "scripts/check-rls-grants.mjs",
+      "test/unit/check-rls-grants.test.ts",
+      "scripts/verify-check-discrimination.mjs",
+      ".github/workflows/ci.yml",
+      "package.json",
+      "docs/adr/0035-integration-harness-grants-all-public-tables-and-rls-grant-gate.md"
+    ],
+    "note": "Fix for the PR #26 integration/ci failure (permission denied for organization_profile_facts) plus the new drift gate. No product/runtime src/ code changed."
+  },
+  "matrix": [
+    {
+      "file": "test/integration/support/global-setup.ts",
+      "boundary": "cleared — privilege setup belongs in the integration harness; it models Supabase's platform default (grant coarse on public, RLS is the fine gate). No business logic here.",
+      "ownership": "cleared — the harness is the single owner of the test grant model; the new gate READS it rather than duplicating the grant list, so there is no second copy to drift.",
+      "dependency": "cleared — test-only; no production code imports it.",
+      "error-handling": "n/a — setup SQL; failures surface as test errors."
+    },
+    {
+      "file": "scripts/check-rls-grants.mjs",
+      "boundary": "cleared — a standalone gate in scripts/, alongside the other check-*.mjs gates.",
+      "ownership": "cleared — derives RLS tables from migrations and grants from the harness; it introduces no stored copy of either.",
+      "dependency": "cleared — dependency-free node:fs only; reads committed files relative to cwd, matching the house gate style.",
+      "error-handling": "cleared — fails CLOSED (exit 2) on missing migrations dir, zero migrations, missing harness, or zero RLS tables; exit 1 on a violation with a named reason; prints an evidence line on success. No swallow (observed)."
+    },
+    {
+      "file": "test/unit/check-rls-grants.test.ts",
+      "boundary": "cleared — discrimination test beside the gate.",
+      "ownership": "n/a",
+      "dependency": "cleared — runs the REAL gate as a subprocess against fixture roots (no mocked internals).",
+      "error-handling": "cleared — asserts the fail-closed (exit 2) and violation (exit 1) paths, and a comment-only grant does not satisfy the gate."
+    },
+    {
+      "file": "scripts/verify-check-discrimination.mjs",
+      "boundary": "cleared — registry addition only.",
+      "ownership": "cleared — single registry of check->test pairs; one row added.",
+      "dependency": "n/a",
+      "error-handling": "n/a"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "boundary": "cleared — one matrix entry (rls-grants) added to the static gate job.",
+      "ownership": "n/a",
+      "dependency": "cleared — the ci aggregate already `needs` static, so the new gate blocks merge.",
+      "error-handling": "n/a"
+    },
+    {
+      "file": "package.json",
+      "boundary": "cleared — one check:rls-grants script added, matching the check:* convention.",
+      "ownership": "n/a", "dependency": "n/a", "error-handling": "n/a"
+    },
+    {
+      "file": "docs/adr/0035-...md",
+      "boundary": "cleared — records the decision, options, consequences, and the accepted costs (anon SELECT on invitations, inert authenticated DELETE).",
+      "ownership": "n/a", "dependency": "n/a", "error-handling": "n/a"
+    }
+  ],
+  "over_under_engineering": "Not over-engineered: the gate is ~150 lines, dependency-free, and guards a failure that actually occurred. Not under-engineered: the all-tables grant removes the per-table drift entirely rather than patching one table, and the gate makes a revert fail closed.",
+  "grep_battery": "N/A for web-concern leakage — no src/ domain or service code changed; the change is test harness + gate scripts + CI config + ADR.",
+  "mechanical_gate": {
+    "check_rls_grants": "observed exit 0 on the repo (4 migrations, 4 RLS tables, all policied and reachable).",
+    "discrimination": "observed — no-opping scripts/check-rls-grants.mjs turns 7 of 9 fixture cases red; restored gate exits 0.",
+    "typecheck": "observed exit 0", "lint": "observed exit 0", "check_architecture": "observed exit 0", "check_adr": "observed exit 0"
+  },
+  "verdict": "PASS. No findings. Root cause (harness grant drift) fixed structurally; a new discriminating, fail-closed gate blocks recurrence. The integration/ci green verdict on PR #26 remains to be confirmed on the CI run after push (no local Docker)."
+}

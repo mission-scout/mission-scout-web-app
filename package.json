@@ -29,6 +29,7 @@
     "check:crypto": "node scripts/check-crypto-policy.mjs",
     "check:session": "node scripts/check-session-verification.mjs",
     "check:crypto-agility": "node scripts/check-crypto-agility.mjs",
+    "check:rls-grants": "node scripts/check-rls-grants.mjs",
     "check:gates": "node scripts/verify-check-discrimination.mjs"
   },
   "dependencies": {
