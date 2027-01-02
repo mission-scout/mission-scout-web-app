@@ -1,0 +1,109 @@
+{
+  "date": "2027-01-01T23:55:00Z",
+  "change": "7d35aa5 on feat/create-org-screen",
+  "title": "create-org screen (UC29 Step 1) + CSP secure-origin fix",
+  "reviewer": "judge-arch (fresh context)",
+  "baseline": "baeca33",
+  "scope": [
+    "docs/adr/0022-create-organization-screen.md",
+    "docs/adr/0023-upgrade-insecure-requests-secure-origin-only.md",
+    "features/INDEX.md",
+    "features/bdd-coverage-log/20270101T150000Z-uc29-screen-and-csp-secure-origin.md",
+    "features/bdd-index.json",
+    "features/security/headers.feature",
+    "features/steps/security.steps.ts",
+    "public/brand/mission-scout-mark.svg",
+    "scripts/security-coverage.config.json",
+    "src/app/globals.css",
+    "src/app/org/new/page.tsx",
+    "src/components/app-shell.tsx",
+    "src/components/create-org-form.tsx",
+    "src/components/ui/input.tsx",
+    "src/components/ui/label.tsx",
+    "src/components/ui/select.tsx",
+    "src/domain/security/headers.ts",
+    "src/lib/org-options.ts",
+    "src/proxy.ts",
+    "test/e2e/create-org.spec.ts",
+    "test/unit/lib/org-options.test.ts",
+    "test/unit/security/headers.test.ts"
+  ],
+  "matrix": {
+    "src/domain/security/headers.ts": {
+      "boundary": "cleared - pure policy-as-data; `secure` gates a directive, no request object",
+      "data_ownership": "n/a - no state",
+      "dependency_direction": "cleared - grep over src/domain shows no request/response/next/react/window/document imports (only comments and param names); buildContentSecurityPolicy takes primitives",
+      "error_handling": "n/a - no failure paths",
+      "engineering": "cleared - minimal boolean option"
+    },
+    "src/proxy.ts": {
+      "boundary": "cleared - protocol inspection (x-forwarded-proto / nextUrl.protocol) lives at the edge, passed as `secure` into the pure domain; correct layer",
+      "data_ownership": "n/a",
+      "dependency_direction": "cleared - edge owns the request; domain stays framework-free",
+      "error_handling": "cleared - unchanged paths",
+      "engineering": "cleared"
+    },
+    "scripts/security-coverage.config.json": {
+      "boundary": "n/a - config",
+      "data_ownership": "n/a",
+      "dependency_direction": "n/a",
+      "error_handling": "n/a",
+      "engineering": "cleared with low observation - SQL contentMatch regex tightened to stop false-matching `import { Select } from`; verified it still matches real SQL (SELECT col FROM, select * from, SELECT ${x} FROM, multiline). Low-severity edge: `SELECT*FROM` with no whitespace no longer matches, but .query/.execute/.raw/createQueryBuilder patterns still cover DB calls and this is a source-heuristic tag gate, not a runtime defense"
+    },
+    "src/components/create-org-form.tsx": {
+      "boundary": "cleared - no business logic, no data access; method=post form, only a submitting flag",
+      "data_ownership": "n/a - reads static option lists",
+      "dependency_direction": "cleared - client island, no infra reach-in",
+      "error_handling": "n/a - error state is passed in as props, rendered only",
+      "engineering": "cleared"
+    },
+    "src/components/app-shell.tsx": {
+      "boundary": "cleared - pure layout, static SECTIONS array, no decisions or data access",
+      "data_ownership": "n/a",
+      "dependency_direction": "cleared - server component, only next/link + lucide",
+      "error_handling": "n/a",
+      "engineering": "cleared"
+    },
+    "src/app/org/new/page.tsx": {
+      "boundary": "cleared - error-code->message map is view formatting; no data access; connection() + instant=false per ADR-0014",
+      "data_ownership": "n/a",
+      "dependency_direction": "cleared - imports the CreateOrganizationError type from application, not infra tables",
+      "error_handling": "cleared - resolveError falls back to a generic non-leaking message for unknown codes",
+      "engineering": "cleared"
+    },
+    "src/lib/org-options.ts": {
+      "boundary": "cleared - UI convenience data in lib, explicitly not a domain constraint (ADR-0021); domain validates shape only",
+      "data_ownership": "cleared - static lists, single source",
+      "dependency_direction": "cleared - no imports",
+      "error_handling": "n/a",
+      "engineering": "cleared"
+    },
+    "src/components/ui/{input,label,select}.tsx": {
+      "boundary": "cleared - presentational primitives over native controls",
+      "data_ownership": "n/a",
+      "dependency_direction": "cleared - react types + cn only",
+      "error_handling": "n/a",
+      "engineering": "cleared - native select keeps no-JS posting and cross-engine a11y"
+    },
+    "tests + features + docs + globals.css + svg": {
+      "boundary": "n/a",
+      "data_ownership": "n/a",
+      "dependency_direction": "n/a",
+      "error_handling": "n/a",
+      "engineering": "cleared - unit tests are discriminating (flipping the secure gate fails them); BDD scenarios + coverage log + ADRs accompany the change"
+    }
+  },
+  "findings": [],
+  "grep_commands": [
+    "grep -rnE \"request|response|next/server|next/navigation|from \\\"react\\\"|from 'react'|window\\.|document\\.|cookies\\(|headers\\(\" src/domain/  -> only comments and param names (requestedOrgId, 'HTTP method of the request'); no framework imports",
+    "node -e regex battery on SQL contentMatch -> 9/9 cases pass (real SQL matches, import{Select}from does not)"
+  ],
+  "mechanical_gate": {
+    "check:architecture": "OK - 0 violations across 24 governed files (exit 0)",
+    "check:security-coverage": "OK - 6 surfaces across 42 files all covered (exit 0)",
+    "check:csp-dynamic-pages": "OK - 3 pages opt into per-request rendering (exit 0)",
+    "check:adr": "PASS - 19 ADR files incl. 0022 and 0023 (exit 0)",
+    "unit_tests": "21 passed (headers.test.ts 15, org-options.test.ts 6)"
+  },
+  "verdict": "PASS - 0 findings"
+}

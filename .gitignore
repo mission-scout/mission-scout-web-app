@@ -48,3 +48,6 @@ next-env.d.ts
 # Stryker mutation testing
 .stryker-tmp/
 reports/mutation/
+
+.vercel
+.env*

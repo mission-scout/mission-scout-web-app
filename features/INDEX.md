@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**53** scenario(s) total.
+**62** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -59,3 +59,12 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | tenancy | See only your own organization's data after signing in | A member cannot act in an organization they do not belong to | member | tenant-active-org | permission | security | critical | covered |
 | tenancy | See only your own organization's data after signing in | A member may act in an organization they belong to | member | tenant-active-org | happy | security | high | covered |
 | tenancy | See only your own organization's data after signing in | A user with no membership can act in no organization | user | tenant-active-org | negative | security | critical | covered |
+| tenancy | Manage an organization's members safely | A pending, unexpired invite may be redeemed | user | redeem-invite | happy | security | high | covered |
+| tenancy | Manage an organization's members safely | A used or revoked invite cannot be redeemed | user | redeem-invite | negative | security | high | covered |
+| tenancy | Manage an organization's members safely | An admin invites a valid email, which is normalized | admin | invite-validate-email | happy | security | high | covered |
+| tenancy | Manage an organization's members safely | An admin may be removed or demoted while another admin remains | admin | last-admin | happy | security | high | covered |
+| tenancy | Manage an organization's members safely | An empty email is refused at the edge | admin | invite-validate-email | error | security | high | covered |
+| tenancy | Manage an organization's members safely | An expired invite cannot be redeemed | user | redeem-invite | boundary | security | high | covered |
+| tenancy | Manage an organization's members safely | Only member and admin are valid roles | admin | invite-validate-role | boundary | security | high | covered |
+| tenancy | Manage an organization's members safely | The admin role is valid | admin | invite-validate-role | happy | security | medium | covered |
+| tenancy | Manage an organization's members safely | The final admin cannot be removed or demoted | admin | last-admin | permission | security | critical | covered |
