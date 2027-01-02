@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* ── Shared design tokens (mirror of the Next app, repo ADR-0028) ─────────────
+   These values MUST match the platform's look: the near-black ink and GitHub-style
+   surfaces from the Figma marketing frames, the two brand fonts, and the 1rem = 20px
+   responsive base. A CI parity check guards them against silent drift (ADR-0028).
+   Self-hosted variable fonts are imported in the Base layout (no layout shift, no
+   third-party request). */
+@theme {
+  --color-ink: #1f2328; /* headings, primary buttons, footer surface */
+  --color-body: #1f2328; /* body copy on light surfaces */
+  --color-surface: #ffffff;
+  --color-surface-alt: #f6f8fa; /* alternating section background */
+  --color-line: #d0d7de; /* hairline borders, card outlines */
+  --color-muted: #5e5e5e; /* connectors, de-emphasized marks */
+  --color-on-ink: #ffffff; /* text on the ink/footer surface */
+  --color-on-ink-muted: #c9cdd2; /* secondary text in the footer */
+
+  --font-heading: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-body: "Lexend Variable", system-ui, sans-serif;
+
+  --radius-card: 8px;
+  --radius-btn: 6px;
+}
+
+/* 1rem = 20px base (matches the platform's type scale, ADR-0012). Everything else is
+   expressed in rem so the whole page scales with the user's browser font-size setting
+   (an accessibility win: text honours user zoom and OS font-size). */
+:root {
+  font-size: 125%;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-body);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+}
+
+/* Respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* A strong, always-visible focus ring for keyboard users (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Skip-link: hidden until focused, then pinned top-left. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 50;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-btn);
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}

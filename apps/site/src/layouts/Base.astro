@@ -1,0 +1,94 @@
+---
+// Base layout for the Mission Scout marketing site (repo ADR-0028).
+// Owns the SEO/AEO <head>: title, description, canonical, Open Graph, Twitter, and a
+// single JSON-LD @graph (Organization + WebSite + SoftwareApplication, plus any page
+// nodes such as FAQPage/HowTo). Self-hosted variable fonts (no third-party request, no
+// layout shift). Ships zero client JavaScript.
+import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/lexend";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Extra JSON-LD nodes for this page (e.g. FAQPage, HowTo). */
+  graph?: Record<string, unknown>[];
+  /** Social share image path, served from the site root. */
+  ogImage?: string;
+}
+
+const { title, description, graph = [], ogImage = "/landing/hero-photo.png" } = Astro.props;
+
+const site = Astro.site ?? new URL("https://www.missionscout.org");
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImageUrl = new URL(ogImage, site).href;
+const orgId = `${site.origin}/#organization`;
+const siteId = `${site.origin}/#website`;
+
+// The site-wide JSON-LD nodes every marketing page carries, plus the page's own nodes.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": orgId,
+      name: "Mission Scout",
+      url: site.origin,
+      description:
+        "Mission Scout helps nonprofits find the right partners, funders, sponsors, and customers.",
+      logo: new URL("/landing/logo.svg", site).href,
+    },
+    {
+      "@type": "WebSite",
+      "@id": siteId,
+      url: site.origin,
+      name: "Mission Scout",
+      publisher: { "@id": orgId },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Mission Scout",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: site.origin,
+      publisher: { "@id": orgId },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    ...graph,
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/landing/logo.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#1f2328" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mission Scout" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Structured data: one @graph linking Organization, WebSite, SoftwareApplication, and page nodes -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <slot />
+  </body>
+</html>

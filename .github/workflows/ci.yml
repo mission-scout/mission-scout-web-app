@@ -190,6 +190,26 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-e2e
 
+  # Marketing site (Astro) — production build + the AEO/SEO drift checks and their
+  # discriminating tests (repo ADR-0028, UC-86/UC-87). Self-contained package at
+  # apps/site with its own lockfile, so it installs and runs independently of the Next app.
+  marketing-site:
+    name: marketing-site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/site/package-lock.json
+      - name: Install marketing-site deps
+        run: npm ci
+        working-directory: apps/site
+      - name: Build + AEO drift checks + discrimination tests
+        run: npm run verify
+        working-directory: apps/site
+
   # Aggregate check: green only when every gate above passed. This keeps the single
   # "ci" required status check working, so branch protection needs no change while
   # the 25 granular checks become visible. `if: always()` so it runs even after a
@@ -205,6 +225,7 @@ jobs:
       - mutation-auth
       - build
       - e2e
+      - marketing-site
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -218,4 +239,4 @@ jobs:
               exit 1
             fi
           done
-          echo "all 25 gates passed"
+          echo "all gates passed"

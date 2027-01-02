@@ -1,0 +1,666 @@
+---
+// Mission Scout public home page (UC-86, UC-87; repo ADR-0028).
+// Cloned in structure from the approved Figma frame (node 62:99). Server-rendered static
+// HTML, zero client JavaScript, semantic landmarks, one <h1>, answer-first blocks, and a
+// JSON-LD @graph (the Base layout adds Organization/WebSite/SoftwareApplication; this page
+// adds HowTo and FAQPage). Primary actions point to the working /sign-in entry.
+import Base from "../layouts/Base.astro";
+
+const leadTypes = [
+  {
+    title: "Partners",
+    answer:
+      "Other organizations whose mission and audience line up with yours, so you can reach more people together than either of you can alone.",
+  },
+  {
+    title: "Sponsors",
+    answer:
+      "Companies that will fund or back your work in exchange for a clear, measurable return, such as reach, goodwill, or a shared cause.",
+  },
+  {
+    title: "Grants",
+    answer:
+      "Foundations and public funders whose giving priorities match your mission, your outcomes, and your eligibility, so the application is worth your time.",
+  },
+  {
+    title: "Customers",
+    answer:
+      "People and organizations that will pay for a product or service you already offer, turning your own capacity into earned revenue.",
+  },
+];
+
+const steps = [
+  {
+    name: "Describe your organization",
+    text: "Point Mission Scout at your website and a few files. It reads them and drafts a profile of who you are, what you do, and the impact you can show.",
+  },
+  {
+    name: "Define what a good fit is",
+    text: "Set the rules for a scan: the kind of partner, funder, sponsor, or customer you want, and what makes one worth pursuing for you.",
+  },
+  {
+    name: "Discover leads",
+    text: "Mission Scout searches public sources on a schedule and brings back leads that match your rules, each with the evidence behind it.",
+  },
+  {
+    name: "Build a strategy",
+    text: "For each strong lead, it suggests how to approach them and why, grounded in where your mission and theirs overlap.",
+  },
+  {
+    name: "Track outreach",
+    text: "Draft outreach, keep every message under your approval, and see what is working so you can do more of it.",
+  },
+];
+
+const features = [
+  {
+    heading: "Build an intelligent strategy",
+    answer:
+      "Mission Scout turns your mission, your impact, and your goals into a working rulebook, so every lead is judged the same way and you can explain why each one fits.",
+  },
+  {
+    heading: "Find new sources of funding every week",
+    answer:
+      "Scheduled scans watch public sources for you and surface fresh partners, funders, sponsors, and customers, so your pipeline keeps filling without a research team.",
+  },
+  {
+    heading: "Forge new relationships",
+    answer:
+      "Each lead arrives with the overlap that makes it a fit and a suggested way in, so outreach starts from common ground instead of a cold guess.",
+  },
+  {
+    heading: "Know which leads are worth your time",
+    answer:
+      "A fit score you define ranks every lead against your own rules, so a small team spends its hours on the few that are most likely to say yes.",
+  },
+];
+
+const faqs = [
+  {
+    q: "What is Mission Scout?",
+    a: "Mission Scout is a lead scanner built for nonprofits. It reads your website and files, learns what you do, and finds partners, funders, sponsors, and customers that fit your mission, each backed by a source you can check.",
+  },
+  {
+    q: "Who is Mission Scout for?",
+    a: "It is built for small nonprofits that have to operate and fundraise at the same time, without a dedicated fundraising or research team.",
+  },
+  {
+    q: "Where do the leads come from?",
+    a: "Mission Scout scans public sources on a schedule and returns only leads that match the rules you set, with the evidence behind each one so you can verify it.",
+  },
+  {
+    q: "How does Mission Scout decide if a lead is a good fit?",
+    a: "You define what a good fit is for each scan. Mission Scout scores every lead against your own rules and your organization's profile, so the ranking reflects your priorities, not a generic formula.",
+  },
+];
+
+const graph = [
+  {
+    "@type": "HowTo",
+    name: "How Mission Scout finds funding leads for your nonprofit",
+    step: steps.map((s, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: s.name,
+      text: s.text,
+    })),
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+];
+
+const portraits = Array.from({ length: 12 }, (_, i) =>
+  `/landing/portrait-${String(i + 1).padStart(2, "0")}.png`,
+);
+---
+
+<Base
+  title="Mission Scout — find the right partners, funders, sponsors, and customers for your nonprofit"
+  description="Mission Scout is a lead scanner for nonprofits. It reads your website and files, learns what you do, and finds partners, funders, sponsors, and customers that fit your mission, each backed by a source you can check."
+  graph={graph}
+>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="Mission Scout home">
+        <img src="/landing/logo.svg" alt="" width="32" height="32" />
+        <span>Mission Scout</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-primary" href="/sign-in">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Build nonprofit fundraising pipelines without a fundraising team</h1>
+        <p class="lede">
+          Mission Scout reads your website and files, learns what your nonprofit does, and
+          finds the partners, funders, sponsors, and customers that fit your mission. Every
+          lead comes with the evidence behind it, so a small team can fundraise while it runs.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="/sign-in">Get started</a>
+          <a class="btn btn-ghost btn-lg" href="#how-it-works">Learn more</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img
+          src="/landing/hero-photo.png"
+          alt="A nonprofit team working together at a laptop"
+          width="500"
+          height="500"
+          fetchpriority="high"
+        />
+      </div>
+    </section>
+
+    <!-- Why now -->
+    <section class="band why" aria-labelledby="why-title">
+      <div class="wrap">
+        <h2 id="why-title">Why grow your fundraising now?</h2>
+        <p class="section-lede">
+          The money to fund your mission exists, but most of it never reaches small
+          nonprofits, because finding the right funders takes research time they do not have.
+          Mission Scout gives that time back.
+        </p>
+        <ul class="stats" role="list">
+          <li class="stat">
+            <span class="stat-figure">$18T</span>
+            <span class="stat-label">in estimated wealth transfer to the next generation, a historic giving opportunity.</span>
+            <a class="stat-source" href="https://www.cerulli.com" rel="nofollow noopener" target="_blank">Source: Cerulli Associates</a>
+          </li>
+          <li class="stat">
+            <span class="stat-figure">60%</span>
+            <span class="stat-label">of nonprofits operate without a dedicated development or fundraising staff.</span>
+            <a class="stat-source" href="https://candid.org" rel="nofollow noopener" target="_blank">Source: Candid</a>
+          </li>
+          <li class="stat">
+            <span class="stat-figure">0.4%</span>
+            <span class="stat-label">of corporate and foundation funding is the share most small nonprofits ever reach.</span>
+            <a class="stat-source" href="https://candid.org" rel="nofollow noopener" target="_blank">Source: Candid</a>
+          </li>
+        </ul>
+        <p class="fineprint">Figures shown are from the linked sources; confirm the current numbers before quoting them.</p>
+      </div>
+    </section>
+
+    <!-- One tool, every lead type -->
+    <section class="wrap leads" id="leads" aria-labelledby="leads-title">
+      <h2 id="leads-title">One tool for every kind of funding lead</h2>
+      <p class="section-lede">
+        Partners, sponsors, grants, and customers are four different ways to fund a mission,
+        and most tools only look at one. Mission Scout finds all four, judged against the same
+        profile of who you are and what you can show.
+      </p>
+      <ul class="lead-grid" role="list">
+        {leadTypes.map((l) => (
+          <li class="lead-card">
+            <h3>{l.title}</h3>
+            <p>{l.answer}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Built for small nonprofits -->
+    <section class="band community" aria-labelledby="community-title">
+      <div class="wrap">
+        <h2 id="community-title">Built for small nonprofits</h2>
+        <p class="section-lede">
+          Mission Scout is for the organizations that have to operate and fundraise at the
+          same time, with no research team to spare. It does the searching so your people can
+          keep doing the work.
+        </p>
+        <ul class="portraits" role="list" aria-label="People served by small nonprofits">
+          {portraits.map((src) => (
+            <li><img src={src} alt="" width="96" height="96" loading="lazy" /></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="wrap how" id="how-it-works" aria-labelledby="how-title">
+      <h2 id="how-title">How does Mission Scout work?</h2>
+      <p class="section-lede">
+        In five steps: describe your organization, define what a good fit is, discover leads
+        from public sources, build a strategy for the strong ones, and track your outreach.
+        You approve every message before it goes out.
+      </p>
+      <ol class="steps" role="list">
+        {steps.map((s, i) => (
+          <li class="step">
+            <span class="step-num" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{s.name}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Features -->
+    <section class="band features" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <h2 id="features-title">What can you do with Mission Scout?</h2>
+        <ul class="feature-grid" role="list">
+          {features.map((f) => (
+            <li class="feature-card">
+              <h3>{f.heading}</h3>
+              <p>{f.answer}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="wrap faq" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <dl class="faq-list">
+        {faqs.map((f) => (
+          <div class="faq-item">
+            <dt>{f.q}</dt>
+            <dd>{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <!-- Get started -->
+    <section class="band cta-band" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <h2 id="cta-title">Ready to grow your funding?</h2>
+        <p class="section-lede">Sign in to set up your organization and run your first scan.</p>
+        <a class="btn btn-primary btn-lg" href="/sign-in">Get started</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-labelledby="footer-title">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-light" href="/" aria-label="Mission Scout home">
+          <img src="/landing/logo.svg" alt="" width="28" height="28" />
+          <span>Mission Scout</span>
+        </a>
+        <p id="footer-title">A lead scanner that helps nonprofits find the right partners, funders, sponsors, and customers.</p>
+      </div>
+      <nav class="footer-col" aria-label="Site">
+        <h2>Site</h2>
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a href="/sign-in">Sign in</a>
+      </nav>
+      <nav class="footer-col" aria-label="Legal">
+        <h2>Legal</h2>
+        <a href="/accessibility">Accessibility</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+    <div class="wrap footer-base">
+      <p>Copyright {new Date().getFullYear()} Mission Scout. All rights reserved.</p>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  .wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  /* Header */
+  .site-header {
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .nav a {
+    text-decoration: none;
+    color: var(--color-ink);
+    font-size: 0.8rem;
+  }
+  .nav a:hover {
+    text-decoration: underline;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    border-radius: var(--radius-btn);
+    padding: 0.55rem 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.8rem;
+    border: 1px solid transparent;
+    line-height: 1.2;
+  }
+  .btn-lg {
+    padding: 0.75rem 1.4rem;
+    font-size: 0.9rem;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+  .btn-primary:hover {
+    opacity: 0.92;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-line);
+  }
+  .btn-ghost:hover {
+    background: var(--color-surface-alt);
+  }
+
+  /* Bands */
+  .band {
+    background: var(--color-surface-alt);
+    border-block: 1px solid var(--color-line);
+  }
+  section.wrap,
+  .band .wrap {
+    padding-block: 3.5rem;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+  }
+  h2 {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+  h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.35rem;
+  }
+  .section-lede {
+    max-width: 48ch;
+    color: var(--color-body);
+    margin-bottom: 1.75rem;
+  }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    gap: 2rem;
+    padding-block: 3.5rem;
+    align-items: center;
+  }
+  .hero-copy .lede {
+    font-size: 1.05rem;
+    max-width: 52ch;
+    margin-block: 1rem 1.75rem;
+  }
+  .cta-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .hero-media {
+    justify-self: center;
+  }
+  .hero-media img {
+    width: min(100%, 25rem);
+    height: auto;
+    border-radius: 50%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  /* Stats */
+  .stats {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .stat {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+  }
+  .stat-figure {
+    display: block;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 2.2rem;
+    color: var(--color-ink);
+  }
+  .stat-label {
+    display: block;
+    margin-block: 0.5rem;
+  }
+  .stat-source {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+  .fineprint {
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  /* Cards grids */
+  .lead-grid,
+  .feature-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .lead-card,
+  .feature-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+  }
+
+  /* Portraits */
+  .portraits {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    max-width: 30rem;
+  }
+  .portraits img {
+    width: 100%;
+    height: auto;
+    border-radius: 50%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    background: var(--color-line);
+  }
+
+  /* Steps */
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .step {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .step-num {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+
+  /* FAQ */
+  .faq-list {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .faq-item {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    background: var(--color-surface);
+  }
+  .faq-item dt {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-ink);
+    margin-bottom: 0.35rem;
+  }
+  .faq-item dd {
+    margin: 0;
+  }
+
+  /* CTA band */
+  .cta-inner {
+    text-align: center;
+  }
+  .cta-inner .section-lede {
+    margin-inline: auto;
+  }
+
+  /* Footer */
+  .site-footer {
+    background: var(--color-ink);
+    color: var(--color-on-ink-muted);
+  }
+  .footer-grid {
+    display: grid;
+    gap: 2rem;
+    padding-block: 3rem 1.5rem;
+  }
+  .brand-light {
+    color: var(--color-on-ink);
+  }
+  .footer-brand p {
+    margin-top: 0.75rem;
+    max-width: 40ch;
+    font-size: 0.85rem;
+  }
+  .footer-col h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-on-ink);
+    margin-bottom: 0.75rem;
+  }
+  .footer-col a {
+    display: block;
+    color: var(--color-on-ink-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+  .footer-col a:hover {
+    color: var(--color-on-ink);
+    text-decoration: underline;
+  }
+  .footer-base {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-block: 1.25rem;
+    font-size: 0.75rem;
+  }
+
+  /* Tablet */
+  @media (min-width: 48rem) {
+    h1 {
+      font-size: 3rem;
+    }
+    h2 {
+      font-size: 2rem;
+    }
+    .hero {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+    .stats,
+    .lead-grid,
+    .feature-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .portraits {
+      grid-template-columns: repeat(6, 1fr);
+      max-width: none;
+    }
+    .footer-grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+
+  /* Desktop */
+  @media (min-width: 64rem) {
+    .stats,
+    .lead-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .feature-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .steps {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .step {
+      flex-direction: column;
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+# Mission Scout — robots.txt (repo ADR-0028)
+# Policy: marketing content is open to every crawler (robots.txt is allow-by-default,
+# so any crawler not named here is still allowed). The answer-engine and search crawlers
+# are named explicitly for clarity. Only the authenticated app routes are disallowed.
+# No nosnippet / noarchive directives anywhere.
+
+# --- Search and AI answer-engine crawlers (named for clarity) ---
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: DuckAssistBot
+User-agent: YandexBot
+User-agent: Baiduspider
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: FacebookBot
+User-agent: CCBot
+User-agent: cohere-ai
+Allow: /
+Disallow: /org
+Disallow: /auth
+Disallow: /api
+Disallow: /sign-in
+
+# --- Everyone else: allowed on marketing content, blocked from the app ---
+User-agent: *
+Allow: /
+Disallow: /org
+Disallow: /auth
+Disallow: /api
+Disallow: /sign-in
+
+Sitemap: https://www.missionscout.org/sitemap-index.xml
