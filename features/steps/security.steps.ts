@@ -66,11 +66,12 @@ Then("the response tells the browser to send no referrer", () => {
   assert.equal(headers["Referrer-Policy"], "no-referrer");
 });
 
-Then("strict transport security is sent", () => {
-  assert.ok(
-    headers["Strict-Transport-Security"]?.startsWith("max-age="),
-    "HSTS must be sent",
-  );
+Then("strict transport security is sent at preload strength", () => {
+  const hsts = headers["Strict-Transport-Security"] ?? "";
+  // Two years, all subdomains, and preload-list eligible (repo ADR-0031).
+  assert.ok(hsts.includes("max-age=63072000"), "HSTS must pin a two-year max-age");
+  assert.ok(hsts.includes("includeSubDomains"), "HSTS must cover subdomains");
+  assert.ok(hsts.includes("preload"), "HSTS must advertise preload eligibility");
 });
 
 Then("content type sniffing is refused", () => {

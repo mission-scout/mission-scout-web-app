@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   buildContentSecurityPolicy,
   staticSecurityHeaders,
-  HSTS_ROLLOUT_MAX_AGE_SECONDS,
+  HSTS_MAX_AGE_SECONDS,
+  HSTS_PRELOAD_MIN_MAX_AGE_SECONDS,
 } from "@/domain/security/headers";
 
 // Parse a CSP string into a directive -> sources map so assertions target the
@@ -113,18 +114,33 @@ describe("staticSecurityHeaders", () => {
     expect(h["X-Content-Type-Options"]).toBe("nosniff");
   });
 
-  it("sends the short rollout HSTS max-age by default", () => {
-    expect(HSTS_ROLLOUT_MAX_AGE_SECONDS).toBe(86_400);
+  it("sends HSTS at full preload strength by default (two years, includeSubDomains, preload)", () => {
+    expect(HSTS_MAX_AGE_SECONDS).toBe(63_072_000);
     expect(staticSecurityHeaders()["Strict-Transport-Security"]).toBe(
-      "max-age=86400; includeSubDomains",
+      "max-age=63072000; includeSubDomains; preload",
     );
   });
 
-  it("uses an explicit HSTS max-age when one is given", () => {
+  it("advertises preload for any max-age at or above the one-year preload floor", () => {
+    expect(HSTS_PRELOAD_MIN_MAX_AGE_SECONDS).toBe(31_536_000);
     expect(
-      staticSecurityHeaders({ hstsMaxAgeSeconds: 63_072_000 })[
+      staticSecurityHeaders({ hstsMaxAgeSeconds: HSTS_PRELOAD_MIN_MAX_AGE_SECONDS })[
         "Strict-Transport-Security"
       ],
-    ).toBe("max-age=63072000; includeSubDomains");
+    ).toBe("max-age=31536000; includeSubDomains; preload");
+  });
+
+  it("does NOT advertise preload for a max-age below the preload floor (a deliberate rollback)", () => {
+    // Below one year the header must not claim preload eligibility it cannot meet.
+    expect(
+      staticSecurityHeaders({ hstsMaxAgeSeconds: 86_400 })[
+        "Strict-Transport-Security"
+      ],
+    ).toBe("max-age=86400; includeSubDomains");
+    expect(
+      staticSecurityHeaders({
+        hstsMaxAgeSeconds: HSTS_PRELOAD_MIN_MAX_AGE_SECONDS - 1,
+      })["Strict-Transport-Security"],
+    ).not.toContain("preload");
   });
 });

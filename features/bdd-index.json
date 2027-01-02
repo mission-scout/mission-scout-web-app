@@ -547,7 +547,7 @@
       "domain": "security",
       "feature": "Protect every screen with security headers and a strict content policy",
       "featureFile": "features/security/headers.feature",
-      "scenario": "Transport is pinned to HTTPS and MIME sniffing is refused",
+      "scenario": "Transport is pinned to HTTPS at preload strength and MIME sniffing is refused",
       "audiences": [
         "user"
       ],
