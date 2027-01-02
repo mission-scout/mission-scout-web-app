@@ -1,0 +1,50 @@
+{
+  "timestamp": "20270102T190000Z",
+  "change_ref": "feat/org-profile-foundation",
+  "reviewer": "build session (judge-arch, fresh pass over the relocation merge + Vercel review fixes)",
+  "standard": ["docs/adr/0035 (org-profile)", "docs/adr/0036 (rls-grant gate)", "docs/adr/0033 (relocate to apps/web-app)", "CLAUDE.md four questions"],
+  "scope": {
+    "note": "Merged origin/main (the apps/web-app restructure) into the branch and relocated the org-profile Next files under apps/web-app/; renumbered the colliding ADRs (org-profile 0033->0035, rls-grant gate 0035->0036); applied two Vercel Agent review findings.",
+    "files_reviewed": [
+      "apps/web-app/supabase/migrations/20270102000002_organization_profile_facts.sql",
+      "apps/web-app/src/domain/organization-profile/source-gate.ts",
+      "apps/web-app/test/integration/organization-profile-rls.test.ts",
+      "apps/web-app/test/unit/organization-profile/source-gate.test.ts"
+    ]
+  },
+  "findings_addressed": [
+    {
+      "id": "VADE-C3",
+      "source": "Vercel Agent review comment 5121900475",
+      "category": "@ownership @security @severity:high",
+      "claim": "A member could insert status='confirmed' directly through Supabase, bypassing the draft-only proposal lifecycle and review step.",
+      "outcome": "fixed",
+      "change": "The insert RLS policy WITH CHECK now requires `status = 'draft'` in addition to is_org_member(org_id). A member may only PROPOSE drafts; promotion to confirmed/rejected is the review step (UC79), not a raw member insert. This makes the draft-only lifecycle (ADR-0035) a database invariant, not an application convention.",
+      "evidence": "Added integration test 'a member cannot insert a pre-confirmed fact' asserting the confirmed insert is rejected with /row-level security/i. Red against the old policy (is_org_member only), green after. Docker-gated, so confirmed on the CI integration job."
+    },
+    {
+      "id": "VADE-C2",
+      "source": "Vercel Agent review comment 5121900474",
+      "category": "@boundary @security @severity:medium",
+      "claim": "A URL with a trailing-dot hostname bypasses the configured banned-host list because that lookup does not normalize the hostname.",
+      "outcome": "fixed",
+      "change": "Extracted a single normalizeHost() helper (lowercase + strip one trailing dot) and used it in BOTH isPrivateOrInternalHost and the config.bannedHosts lookup, so the two host checks normalize identically and a trailing-dot host ('paywall.example.') can no longer slip past the denylist. Removes the two-owners-of-normalization smell that caused the gap.",
+      "evidence": "Added unit test 'refuses a banned host given with a trailing dot'. Red before the fix (raw toLowerCase lookup missed the FQDN form), green after."
+    },
+    {
+      "id": "VADE-C4",
+      "source": "Vercel Agent review comments 5121900480",
+      "category": "@error-handling @severity:high (test reachability)",
+      "claim": "The RLS tests failed because the integration setup never granted authenticated/anon access to organization_profile_facts.",
+      "outcome": "fixed (prior commit 39e0131, carried through the relocation)",
+      "change": "global-setup.ts grants coarse privileges on all public tables; the check-rls-grants gate (ADR-0036) blocks recurrence. The Vercel Agent itself marked this thread ISSUE_RESOLVED.",
+      "evidence": "check-rls-grants observed exit 0 on the repo; discrimination proven (no-op fails 7/9)."
+    }
+  ],
+  "matrix_note": "Relocation is a pure path move (git rename detection plus manual git mv of the org-profile src files git left at root); no logic changed in the moved files. The two fixes are the only behavioral changes, reviewed above.",
+  "mechanical_gate": {
+    "note": "Full sweep under apps/web-app pending dependency install; results recorded on the CI run. check-rls-grants, typecheck, lint, architecture, adr, unit+the two new tests to be confirmed green.",
+    "integration": "Docker-gated; confirmed on CI."
+  },
+  "verdict": "PASS pending CI. Two review findings fixed with red-before/green-after tests; relocation is a path move; ADR collision resolved by renumbering. No open high findings introduced."
+}

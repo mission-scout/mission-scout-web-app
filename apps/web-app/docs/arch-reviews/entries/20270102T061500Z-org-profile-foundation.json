@@ -1,0 +1,77 @@
+{
+  "timestamp": "20270102T061500Z",
+  "change_ref": "feat/org-profile-foundation",
+  "reviewer": "judge-arch (fresh-context subagent, general-purpose)",
+  "standard": ["docs/adr/0002", "docs/adr/0013", "docs/adr/0021", "docs/adr/0035", "CLAUDE.md four questions"],
+  "scope": {
+    "note": "UC78 'build the organization profile from a website and files', slice 1 (backend only; no routes/pages). Worktree on feat/org-profile-foundation.",
+    "code_files": [
+      "src/domain/organization-profile/facet-catalog.ts",
+      "src/domain/organization-profile/source-gate.ts",
+      "src/domain/organization-profile/profile-fact.ts",
+      "src/domain/organization-profile/uploaded-file.ts",
+      "src/domain/organization-profile/readiness.ts",
+      "src/application/organization-profile/extraction-port.ts",
+      "src/application/organization-profile/gateway.ts",
+      "src/application/organization-profile/service.ts",
+      "src/infrastructure/organization-profile/supabase-gateway.ts",
+      "src/infrastructure/organization-profile/stub-extraction-adapter.ts",
+      "src/infrastructure/organization-profile/service-factory.ts",
+      "supabase/migrations/20270102000002_organization_profile_facts.sql"
+    ],
+    "grouped": "test/unit/organization-profile/*.test.ts, test/unit/application/organization-profile/service.test.ts, test/integration/organization-profile-rls.test.ts, features/org-profile/build-profile.feature, features/steps/org-profile.steps.ts, docs/adr/0035-*, features/bdd-coverage-log/20270102T020500Z-organization-profile-build.md"
+  },
+  "matrix": {
+    "src/domain/organization-profile/facet-catalog.ts": { "boundary": "cleared (pure catalog + lookups)", "ownership": "cleared (SINGLE owner of facet->area map; area derived, never stored)", "dependency": "cleared (no imports at all)", "error-handling": "n/a (total functions, no failure path)" },
+    "src/domain/organization-profile/source-gate.ts": { "boundary": "FINDING-1 (security boundary incomplete: IPv4-mapped IPv6, [::], trailing-dot hosts pass)", "ownership": "n/a (no writes)", "dependency": "cleared (only @/domain/result; grep clean)", "error-handling": "cleared (try/catch new URL -> err('malformed'); deny-by-default; never throws)" },
+    "src/domain/organization-profile/profile-fact.ts": { "boundary": "cleared (pure validation/normalization)", "ownership": "n/a", "dependency": "cleared (@/domain/result + facet-catalog)", "error-handling": "cleared (all paths return Result; no throw)" },
+    "src/domain/organization-profile/uploaded-file.ts": { "boundary": "cleared (pure metadata validation)", "ownership": "n/a", "dependency": "cleared (only @/domain/result)", "error-handling": "cleared (Result; no throw)" },
+    "src/domain/organization-profile/readiness.ts": { "boundary": "cleared (pure derivation from catalog + present keys)", "ownership": "cleared (gaps DERIVED, not stored — no drift)", "dependency": "cleared (facet-catalog only)", "error-handling": "n/a (total function)" },
+    "src/application/organization-profile/extraction-port.ts": { "boundary": "cleared (port interface)", "ownership": "n/a (contract)", "dependency": "cleared (type-only domain imports)", "error-handling": "n/a (contract documents never-throws/Result)" },
+    "src/application/organization-profile/gateway.ts": { "boundary": "cleared (port interface)", "ownership": "n/a (contract)", "dependency": "cleared (type-only domain imports)", "error-handling": "n/a (contract documents never-throws/Result)" },
+    "src/application/organization-profile/service.ts": { "boundary": "cleared (orchestration only; all rules in domain)", "ownership": "cleared (writes only via ProfileFactsGateway port)", "dependency": "cleared (domain + own ports; no framework/HTTP/Supabase)", "error-handling": "cleared (Result throughout, isErr short-circuits; invalid facts dropped is a documented recover per ADR-0035; see minor note)" },
+    "src/infrastructure/organization-profile/supabase-gateway.ts": { "boundary": "cleared (thin I/O adapter)", "ownership": "cleared (sole writer of organization_profile_facts via RLS-gated insert)", "dependency": "cleared (Supabase belongs in infrastructure)", "error-handling": "cleared (maps 28000/42501, fail-closed 'failed'; malformed row -> err not throw; never swallows)" },
+    "src/infrastructure/organization-profile/stub-extraction-adapter.ts": { "boundary": "cleared (placeholder adapter, documented)", "ownership": "n/a", "dependency": "cleared (port + domain types)", "error-handling": "cleared (returns ok([]); no throw)" },
+    "src/infrastructure/organization-profile/service-factory.ts": { "boundary": "cleared (composition root)", "ownership": "n/a", "dependency": "cleared (infra wires infra+app+domain)", "error-handling": "n/a (wiring only)" },
+    "supabase/migrations/20270102000002_organization_profile_facts.sql": { "boundary": "n/a", "ownership": "cleared (new table, own RLS; area not stored; single owner)", "dependency": "n/a", "error-handling": "cleared (CHECK constraints enforce provenance/status; draft default; member-scoped RLS via is_org_member)" }
+  },
+  "grep_battery": {
+    "domain_purity": "grep -rniE '\\b(request|response|next/|react|@supabase|supabase-js|fetch|cookie|session)\\b' src/domain/organization-profile/ -> only comment-line matches (SSRF prose, 'session' login-segment string); zero code imports of framework/transport/HTTP/Supabase.",
+    "application_purity": "grep -rniE '\\b(next/|react|@supabase|supabase-js|fetch|request\\.|response\\.|cookies)\\b' src/application/organization-profile/ -> one comment match ('fetch time'); zero code matches.",
+    "domain_imports": "only @/domain/result and intra-module @/domain/organization-profile/*.",
+    "application_imports": "only @/domain/* (mostly type-only) and own ports."
+  },
+  "ssrf_gate_probe": {
+    "method": "Replicated evaluateSource host logic in node against WHATWG-normalized URL.hostname values (re-runnable).",
+    "blocked_correctly": ["127.0.0.1", "169.254.169.254", "localhost", "2130706433 (->127.0.0.1)", "0177.0.0.1 (->127.0.0.1)", "0x7f.0.0.1 (->127.0.0.1)", "127.1 (->127.0.0.1)", "0300.0250.0.1 (->192.168.0.1)", "[::1]", "[fc00::1]", "[fe80::1]", "intranet", "metadata.google.internal"],
+    "bypass_allowed": ["http://[::]/ (IPv6 unspecified -> localhost)", "http://[::ffff:127.0.0.1]/ (normalizes to [::ffff:7f00:1] -> loopback)", "http://[::ffff:169.254.169.254]/ (normalizes to [::ffff:a9fe:a9fe] -> CLOUD METADATA)", "http://localhost./ (trailing-dot FQDN -> localhost)"]
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "where": "src/domain/organization-profile/source-gate.ts (isPrivateOrInternalHost / isPrivateIpv6, lines 105-131)",
+      "category": "@boundary @security @severity:high",
+      "what_breaks": "The gate is the single SSRF control and ADR-0035 guarantees it 'rejects private/loopback/link-local IPv4 and IPv6, cloud-metadata hosts.' It does not. Four literal-address forms pass as allowed: IPv4-mapped IPv6 to loopback ([::ffff:127.0.0.1]) and to cloud metadata ([::ffff:169.254.169.254]), the IPv6 unspecified address ([::], routes to localhost), and trailing-dot FQDNs (localhost.). When the Firecrawl adapter is wired to this cleared URL, a tenant can reach 169.254.169.254 metadata / loopback — the exact attack the ADR names. The adapter's documented residual is DNS-rebinding only; these are literal addresses the string gate already claims to block, so the residual note does not cover them.",
+      "evidence": "node probe (re-runnable): new URL('http://[::ffff:169.254.169.254]/').hostname === '[::ffff:a9fe:a9fe]'; isPrivateIpv6('::ffff:a9fe:a9fe') === false -> evaluateSource returns ok(). Same for [::ffff:7f00:1], [::], and 'localhost.' (has a dot, so !host.includes('.') is false -> allowed).",
+      "smallest_fix": "Before the checks, strip a single trailing dot from the lowercased hostname. In isPrivateIpv6: treat '::' (and '::0') as blocked, and detect IPv4-mapped forms '::ffff:a.b.c.d' / compressed '::ffff:HHHH:HHHH' by extracting the embedded 32-bit IPv4 and running isPrivateIpv4 on it. Add each vector to the source-gate unit battery so the gate test fails before the fix."
+    },
+    {
+      "id": "F2",
+      "where": "test/unit/organization-profile/source-gate.test.ts (SSRF private-and-internal battery, lines 56-85)",
+      "category": "@error-handling @severity:medium (false assurance / test adequacy)",
+      "what_breaks": "The battery looks exhaustive (11 IPv4 ranges + 6 IPv6 literals) and is green, so the mechanical gate and coverage report both signal the SSRF boundary is proven. It shares the code's blind spot: it asserts [::1] and fc/fd/fe8-b but never [::], never an IPv4-mapped [::ffff:...], never a trailing-dot host. 100% line coverage here does not mean the attacker's vector set is covered; the green suite actively hides F1.",
+      "evidence": "grep -niE '::ffff|\\[::\\]|localhost\\.' test/unit/organization-profile/source-gate.test.ts -> only '[::1]' present; the three bypass forms are absent.",
+      "smallest_fix": "Add the F1 vectors as expected 'private-or-internal' cases; they must go red against today's code, then green after F1's fix (a discriminating test, per ADR-0003)."
+    }
+  ],
+  "minor_notes": [
+    "M1: service.ts step 5 silently drops extractor-proposed facts that fail validateProposedFact (if(!isErr) push). This is a deliberate 'recover' and documented in ADR-0035, but there is no count/metric of dropped proposals, so a systematically-miscategorizing extractor would be invisible. Consider surfacing a dropped-count when the real adapter lands (not blocking this slice).",
+    "M2: presentFacetKeys counts any non-rejected fact (including unconfirmed 'draft') as filling a gap, so readiness can read as satisfied on drafts alone. Consistent with ADR-0035 ('facts present') and acceptable pre-UC79, but worth revisiting when confirm/reject lands.",
+    "M3: supabase-gateway casts confidence/status via 'as' without re-validating; safe only because the table CHECK constraints enforce the domains. Correct today; stays correct only while the constraints stand."
+  ],
+  "mechanical_gate": {
+    "check_architecture": "reported exit 0 by the session (0 violations); grep battery independently confirms domain/application import no framework/transport/HTTP/Supabase.",
+    "note": "Reviewer did not re-run the full suite; F1/F2 are judgment-layer findings the mechanical gate and the green unit suite cannot see."
+  },
+  "verdict": "FINDINGS (2: F1 high SSRF bypass, F2 medium test adequacy). Not PASS until F1 is fixed or explicitly human-waived."
+}

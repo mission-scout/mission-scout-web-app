@@ -24,6 +24,13 @@ on:
 permissions:
   contents: read
 
+# The Next.js platform app lives at apps/web-app (repo ADR-0033). Every run step defaults
+# to that directory; only the marketing-site jobs override to apps/site, per step. `uses:`
+# steps (checkout, setup-node, artifacts) are unaffected, so their paths stay repo-relative.
+defaults:
+  run:
+    working-directory: apps/web-app
+
 # A newer push to the same ref cancels the older in-flight run, so 25 parallel jobs
 # are not wasted on a superseded commit.
 concurrency:
@@ -64,6 +71,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: apps/web-app/package-lock.json
       - run: npm ci
       - name: ${{ matrix.name }}
         run: ${{ matrix.run }}
@@ -78,13 +86,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: apps/web-app/package-lock.json
       - run: npm ci
       - name: Unit tests + coverage (strict 100%)
         run: npm run test:coverage
       - uses: actions/upload-artifact@v4
         with:
           name: junit-unit
-          path: reports/junit.xml
+          path: apps/web-app/reports/junit.xml
           if-no-files-found: error
 
   # Test-pyramid shape gate, reading the unit suite's JUnit report (dependency-free check).
@@ -98,11 +107,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: apps/web-app/package-lock.json
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
           name: junit-unit
-          path: reports
+          path: apps/web-app/reports
       - name: Test-pyramid shape gate
         run: npm run check:shape
 
@@ -116,6 +126,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: apps/web-app/package-lock.json
       - run: npm ci
       - name: BDD suite runs strict + execution reconciled
         run: npm run test:bdd:verify
@@ -130,6 +141,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: apps/web-app/package-lock.json
       - run: npm ci
       - name: Integration tests (tenancy RLS, real Postgres via Testcontainers)
         run: npm run test:integration
@@ -144,6 +156,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: apps/web-app/package-lock.json
       - run: npm ci
       - name: Mutation testing — auth modules (Stryker)
         run: npm run test:mutation
@@ -158,6 +171,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: apps/web-app/package-lock.json
       - run: npm ci
       - name: Build
         run: npm run build
@@ -176,6 +190,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: apps/web-app/package-lock.json
       - run: npm ci
       - name: Build
         run: npm run build
@@ -254,6 +269,12 @@ jobs:
       - marketing-a11y
     if: always()
     runs-on: ubuntu-latest
+    # This aggregate job does not check out the repo, so apps/web-app does not exist
+    # in its workspace; override the workflow-level working-directory back to the
+    # workspace root so the gate-result script runs (repo ADR-0033).
+    defaults:
+      run:
+        working-directory: .
     steps:
       - name: Verify every gate passed
         run: |
