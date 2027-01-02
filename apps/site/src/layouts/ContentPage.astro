@@ -1,0 +1,243 @@
+---
+// Shared layout for the marketing site's content pages (accessibility, privacy, terms),
+// repo ADR-0028. Wraps Base (which owns the SEO/AEO <head> and the skip link) and adds a
+// compact header, a readable prose container, and the site footer. Self-contained styles
+// (it does not depend on the home page's scoped CSS), so the already-shipped home page is
+// untouched. Server-rendered static HTML, zero client JavaScript.
+//
+// NOTE (follow-up): the footer markup is intentionally duplicated from index.astro rather
+// than extracted to a shared component, because the home page's footer styles are
+// interleaved with its scoped stylesheet; extracting them is a refactor best done with
+// review, not while shipping new pages. Tracked for a later DRY pass.
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  /** ISO date this page's content was last reviewed, shown to readers. */
+  updated?: string;
+}
+
+const { title, description, heading, updated } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<Base title={title} description={description}>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="Mission Scout home">
+        <img src="/landing/logo.svg" alt="" width="32" height="32" />
+        <span>Mission Scout</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/#features">Features</a>
+        <a class="btn btn-primary" href="/sign-in">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="wrap prose">
+      <h1>{heading}</h1>
+      {updated && <p class="updated">Last updated {updated}</p>}
+      <slot />
+    </article>
+  </main>
+
+  <footer class="site-footer" aria-labelledby="footer-title">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-light" href="/" aria-label="Mission Scout home">
+          <img src="/landing/logo.svg" alt="" width="28" height="28" />
+          <span>Mission Scout</span>
+        </a>
+        <p id="footer-title">A lead scanner that helps nonprofits find the right partners, funders, sponsors, and customers.</p>
+      </div>
+      <nav class="footer-col" aria-label="Site">
+        <h2>Site</h2>
+        <a href="/#how-it-works">How it works</a>
+        <a href="/#features">Features</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/sign-in">Sign in</a>
+      </nav>
+      <nav class="footer-col" aria-label="Legal">
+        <h2>Legal</h2>
+        <a href="/accessibility">Accessibility</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+    <div class="wrap footer-base">
+      <p>Copyright {year} Mission Scout. All rights reserved.</p>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  .wrap {
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  .footer-grid,
+  .footer-base {
+    max-width: 75rem;
+  }
+
+  /* Header */
+  .site-header {
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    min-height: 4rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--color-ink);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .nav a {
+    text-decoration: none;
+    color: var(--color-body);
+  }
+  .nav a:hover {
+    text-decoration: underline;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-btn);
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+  .btn-primary:hover {
+    opacity: 0.92;
+  }
+
+  /* Prose */
+  .prose {
+    padding-block: 3rem 4rem;
+  }
+  .prose :global(h2) {
+    font-size: 1.4rem;
+    margin-top: 2.25rem;
+    margin-bottom: 0.5rem;
+  }
+  .prose :global(h3) {
+    font-size: 1.1rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .prose :global(p),
+  .prose :global(li) {
+    color: var(--color-body);
+    max-width: 42rem;
+    overflow-wrap: break-word;
+  }
+  .prose :global(a) {
+    overflow-wrap: break-word;
+  }
+  .prose :global(ul) {
+    padding-left: 1.25rem;
+  }
+  .prose :global(li) {
+    margin-block: 0.35rem;
+  }
+  .prose :global(a:not(.btn)) {
+    color: var(--color-ink);
+    text-underline-offset: 2px;
+  }
+  .updated {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    margin-top: -0.25rem;
+  }
+  .prose :global(.callout) {
+    border: 1px solid var(--color-line);
+    border-left: 4px solid var(--color-ink);
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-card);
+    padding: 1rem 1.25rem;
+    margin-block: 1.5rem;
+  }
+
+  /* Footer */
+  .site-footer {
+    margin-top: 2rem;
+    background: var(--color-ink);
+    color: var(--color-on-ink-muted);
+    padding-block: 2.5rem 1.5rem;
+  }
+  .footer-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+  }
+  .footer-brand p {
+    color: var(--color-on-ink-muted);
+    max-width: 22rem;
+  }
+  .brand-light {
+    color: var(--color-on-ink);
+  }
+  .footer-col h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-on-ink);
+    margin: 0 0 0.75rem;
+  }
+  .footer-col a {
+    display: block;
+    color: var(--color-on-ink-muted);
+    text-decoration: none;
+    margin-block: 0.4rem;
+  }
+  .footer-col a:hover {
+    color: var(--color-on-ink);
+    text-decoration: underline;
+  }
+  .footer-base {
+    margin-top: 2rem;
+    color: var(--color-on-ink-muted);
+    font-size: 0.85rem;
+  }
+
+  /* On very narrow screens, keep only the brand and the Sign in button in the header,
+     so the bar never forces horizontal scroll (WCAG 1.4.10 Reflow at 320px). */
+  @media (max-width: 30rem) {
+    .nav a:not(.btn) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .footer-grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import ContentPage from "../layouts/ContentPage.astro";
+---
+
+<ContentPage
+  title="Accessibility — Mission Scout"
+  description="How Mission Scout works to be usable by everyone, the standard we hold ourselves to, and how to reach us if something is hard to use."
+  heading="Accessibility"
+  updated="2 January 2027"
+>
+  <p>
+    Mission Scout is built to be used by everyone, including people who use a keyboard,
+    a screen reader, a magnifier, or voice control. We treat access as part of the work,
+    not an afterthought.
+  </p>
+
+  <h2>The standard we aim for</h2>
+  <p>
+    We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA. This is
+    the level most widely referenced by public bodies and by laws such as Section 508 and the
+    Americans with Disabilities Act.
+  </p>
+
+  <h2>What we do to get there</h2>
+  <ul>
+    <li>We build pages with meaningful HTML structure: one main heading, clear landmarks, and a skip link so keyboard users can jump straight to the content.</li>
+    <li>Every page keeps a visible focus outline, so you can always see where you are when moving by keyboard.</li>
+    <li>Text is set in relative units, so it scales when you change your browser or system font size.</li>
+    <li>We honor the "reduce motion" setting in your browser or operating system.</li>
+    <li>Color and contrast are checked against the WCAG AA thresholds.</li>
+  </ul>
+
+  <h2>How we check our work</h2>
+  <p>
+    Every change to this site runs an automated accessibility test (the axe engine) against
+    the WCAG 2.0, 2.1, and 2.2 Level A and AA rules, in three browser engines (Chromium,
+    Firefox, and WebKit). A change cannot ship if that test finds a violation. Automated
+    testing cannot catch everything, so some checks, such as reading order and keyboard
+    operation, we also review by hand.
+  </p>
+
+  <div class="callout">
+    <p>
+      Automated testing is necessary but not sufficient. Passing the automated checks does not
+      prove a page is perfectly usable for every person, so we keep listening and fixing.
+    </p>
+  </div>
+
+  <h2>If something is hard to use</h2>
+  <p>
+    If any part of Mission Scout is hard to use, or a barrier gets in your way, please tell us
+    and we will work to fix it. You can reach us at
+    <a href="mailto:accessibility@missionscout.org">accessibility@missionscout.org</a>.
+    Let us know the page, what you were trying to do, and the assistive technology you use, if
+    any, and we will follow up.
+  </p>
+</ContentPage>

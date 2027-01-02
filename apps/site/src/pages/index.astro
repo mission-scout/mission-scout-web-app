@@ -5,6 +5,8 @@
 // JSON-LD @graph (the Base layout adds Organization/WebSite/SoftwareApplication; this page
 // adds HowTo and FAQPage). Primary actions point to the working /sign-in entry.
 import Base from "../layouts/Base.astro";
+import { Image } from "astro:assets";
+import heroPhoto from "../assets/hero-photo.png";
 
 const leadTypes = [
   {
@@ -156,12 +158,15 @@ const portraits = Array.from({ length: 12 }, (_, i) =>
         </div>
       </div>
       <div class="hero-media">
-        <img
-          src="/landing/hero-photo.png"
+        <Image
+          src={heroPhoto}
           alt="A nonprofit team working together at a laptop"
-          width="500"
-          height="500"
+          width={500}
+          height={500}
+          format="webp"
+          quality={72}
           fetchpriority="high"
+          loading="eager"
         />
       </div>
     </section>
