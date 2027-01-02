@@ -1,28 +1,28 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 62,
+  "total": 67,
   "byDomain": {
     "auth": 27,
     "health": 3,
-    "security": 8,
+    "security": 13,
     "tenancy": 24
   },
   "bySeverity": {
-    "critical": 17,
-    "high": 32,
-    "medium": 9,
+    "critical": 20,
+    "high": 33,
+    "medium": 10,
     "low": 4
   },
   "byCategory": {
     "adverse": 4,
-    "boundary": 12,
-    "negative": 12,
-    "happy": 19,
+    "boundary": 14,
+    "negative": 13,
+    "happy": 20,
     "permission": 4,
     "timeout": 3,
     "error": 3,
     "empty-overflow": 2,
-    "edge": 3
+    "edge": 4
   },
   "scenarios": [
     {
@@ -555,6 +555,76 @@
       "category": "happy",
       "quality": "security",
       "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Block known-bad bots by user agent at the edge",
+      "featureFile": "features/security/user-agent-blocklist.feature",
+      "scenario": "A known-bad scraper is blocked at the edge",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "ua-blocklist",
+      "category": "happy",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Block known-bad bots by user agent at the edge",
+      "featureFile": "features/security/user-agent-blocklist.feature",
+      "scenario": "A real browser is allowed through",
+      "audiences": [
+        "user"
+      ],
+      "usecase": "ua-blocklist",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Block known-bad bots by user agent at the edge",
+      "featureFile": "features/security/user-agent-blocklist.feature",
+      "scenario": "A request with no user agent is not blocked",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "ua-blocklist",
+      "category": "edge",
+      "quality": "security",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Block known-bad bots by user agent at the edge",
+      "featureFile": "features/security/user-agent-blocklist.feature",
+      "scenario": "A verified AI crawler is allowed so AEO is never broken",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "ua-blocklist",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "security",
+      "feature": "Block known-bad bots by user agent at the edge",
+      "featureFile": "features/security/user-agent-blocklist.feature",
+      "scenario": "A verified search crawler is allowed so SEO is never broken",
+      "audiences": [
+        "anonymous"
+      ],
+      "usecase": "ua-blocklist",
+      "category": "boundary",
+      "quality": "security",
+      "severity": "critical",
       "status": "covered"
     },
     {

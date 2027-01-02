@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**62** scenario(s) total.
+**67** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -44,6 +44,11 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | security | Protect every screen with security headers and a strict content policy | Framing the app is denied on every screen | user | security-headers | boundary | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | No referrer is leaked to an outside site | user | security-headers | boundary | security | medium | covered |
 | security | Protect every screen with security headers and a strict content policy | Transport is pinned to HTTPS and MIME sniffing is refused | user | security-headers | happy | security | high | covered |
+| security | Block known-bad bots by user agent at the edge | A known-bad scraper is blocked at the edge | anonymous | ua-blocklist | happy | security | high | covered |
+| security | Block known-bad bots by user agent at the edge | A real browser is allowed through | user | ua-blocklist | negative | security | critical | covered |
+| security | Block known-bad bots by user agent at the edge | A request with no user agent is not blocked | anonymous | ua-blocklist | edge | security | medium | covered |
+| security | Block known-bad bots by user agent at the edge | A verified AI crawler is allowed so AEO is never broken | anonymous | ua-blocklist | boundary | security | critical | covered |
+| security | Block known-bad bots by user agent at the edge | A verified search crawler is allowed so SEO is never broken | anonymous | ua-blocklist | boundary | security | critical | covered |
 | tenancy | Create an organization | A failure in the organization store is surfaced, not hidden | user | org-create | error | reliability | high | covered |
 | tenancy | Create an organization | A javascript: website is refused so no dangerous scheme is ever stored | user | org-profile | negative | security | critical | covered |
 | tenancy | Create an organization | A malformed country code is refused | user | org-profile | negative | functional | medium | covered |

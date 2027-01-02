@@ -5,6 +5,7 @@ import {
   staticSecurityHeaders,
 } from "@/domain/security/headers";
 import { updateSession } from "@/infrastructure/auth/update-session";
+import { shouldBlockUserAgent } from "@/domain/security/user-agent-blocklist";
 
 // A fresh, unguessable nonce per response: base64 of a random UUID (122 bits of
 // entropy), per the Next.js CSP guide. `crypto` and `btoa` are globals in both the
@@ -27,20 +28,31 @@ function isPrefetch(request: NextRequest): boolean {
   );
 }
 
-// Next.js Proxy (formerly "middleware"), the outermost layer. Three jobs, in order:
-//   1. CSRF: a state-changing request must prove it is same-origin before it can
+// Next.js Proxy (formerly "middleware"), the outermost layer. Four jobs, in order:
+//   1. User-Agent blocklist: a known-bad or suspicious bot is denied at the very
+//      edge, before any other work, by the pure domain rule shouldBlockUserAgent
+//      (repo ADR-0029). A verified SEO/AEO crawler is always allowed and a missing
+//      User-Agent is not blocked. This is the in-code twin of the Vercel WAF
+//      User-Agent rules (the WAF caps at 40 rules, too few for the ~1,500-entry
+//      list), and it stops NAMED agents, not a spoofed browser — that is the job of
+//      Vercel Bot Protection / BotID (behavioral).
+//   2. CSRF: a state-changing request must prove it is same-origin before it can
 //      reach any handler. The decision is the pure domain rule evaluateCsrf
 //      (Sec-Fetch-Site primary, exact-origin fallback, fail closed). Safe methods
 //      (GET/HEAD/OPTIONS) — including the Google callback redirect — pass through.
-//   2. Security headers on every screen: a strict, nonce-based Content Security
+//   3. Security headers on every screen: a strict, nonce-based Content Security
 //      Policy plus framing, referrer, transport, and nosniff headers (requirements
 //      ADR-0044). The policy decisions are the pure domain module src/domain/
 //      security/headers.ts; here we mint the per-request nonce, thread it into the
 //      REQUEST so Next.js stamps it onto its own scripts, and set the CSP on the
 //      RESPONSE so the browser enforces it.
-//   3. Keep the Supabase session fresh and write the rotated cookies onto the
+//   4. Keep the Supabase session fresh and write the rotated cookies onto the
 //      response (the BFF session lives only in these server-set cookies).
 export async function proxy(request: NextRequest): Promise<NextResponse> {
+  if (shouldBlockUserAgent(request.headers.get("user-agent"))) {
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+
   const csrf = evaluateCsrf({
     method: request.method,
     secFetchSite: request.headers.get("sec-fetch-site"),
