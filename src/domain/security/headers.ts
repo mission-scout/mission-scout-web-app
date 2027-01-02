@@ -12,9 +12,17 @@
 // so the policy is unit-testable on its own. The proxy (outer layer) generates
 // the nonce and applies these values to the real response.
 
-/** The rollout HSTS max-age: short on purpose, raised to two years once HTTPS is
- *  proven healthy (requirements ADR-0044 decision 4). One day, in seconds. */
-export const HSTS_ROLLOUT_MAX_AGE_SECONDS = 86_400;
+/** The HSTS max-age: two years, in seconds, at full preload strength (requirements
+ *  ADR-0044 decision 4; repo ADR-0031). The browser preload list requires at least
+ *  one year plus `includeSubDomains` plus the `preload` token; two years is the
+ *  OWASP HTTP Strict Transport Security cheat sheet's recommended value. */
+export const HSTS_MAX_AGE_SECONDS = 63_072_000;
+
+/** The minimum max-age the HSTS preload list accepts: one year, in seconds. The
+ *  `preload` token is advertised only when the max-age actually meets this floor,
+ *  so a deliberate rollback to a shorter max-age can never leave a header claiming
+ *  preload eligibility it does not satisfy (repo ADR-0031; OWASP HSTS cheat sheet). */
+export const HSTS_PRELOAD_MIN_MAX_AGE_SECONDS = 31_536_000;
 
 /** Options that change the policy between environments. */
 export interface SecurityPolicyOptions {
@@ -84,18 +92,24 @@ export function buildContentSecurityPolicy(
  * - `Referrer-Policy: no-referrer`, because lead and organization ids may sit in
  *   page addresses and an outside site must learn nothing about where a visit
  *   came from.
- * - HSTS, starting at a short max-age during rollout.
+ * - HSTS at full preload strength (two years, `includeSubDomains`, `preload`);
+ *   repo ADR-0031.
  * - `X-Content-Type-Options: nosniff` everywhere.
  */
 export function staticSecurityHeaders(
   { hstsMaxAgeSeconds }: { hstsMaxAgeSeconds: number } = {
-    hstsMaxAgeSeconds: HSTS_ROLLOUT_MAX_AGE_SECONDS,
+    hstsMaxAgeSeconds: HSTS_MAX_AGE_SECONDS,
   },
 ): Record<string, string> {
+  // `preload` is advertised only when the max-age meets the preload-list floor, so
+  // lowering the max-age (a rollback) can never leave a non-qualifying header still
+  // claiming preload eligibility (repo ADR-0031).
+  const preload =
+    hstsMaxAgeSeconds >= HSTS_PRELOAD_MIN_MAX_AGE_SECONDS ? "; preload" : "";
   return {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
-    "Strict-Transport-Security": `max-age=${hstsMaxAgeSeconds}; includeSubDomains`,
+    "Strict-Transport-Security": `max-age=${hstsMaxAgeSeconds}; includeSubDomains${preload}`,
   };
 }

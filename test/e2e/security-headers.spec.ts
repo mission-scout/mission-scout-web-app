@@ -38,7 +38,10 @@ for (const path of SCREENS) {
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["referrer-policy"]).toBe("no-referrer");
     expect(headers["x-content-type-options"]).toBe("nosniff");
-    expect(headers["strict-transport-security"]).toContain("max-age=");
+    const hsts = headers["strict-transport-security"] ?? "";
+    expect(hsts).toContain("max-age=63072000");
+    expect(hsts).toContain("includeSubDomains");
+    expect(hsts).toContain("preload");
 
     // The page rendered, and nothing it needs was blocked by the enforced policy.
     await expect(page.locator("h1")).toBeVisible();

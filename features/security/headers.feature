@@ -31,9 +31,9 @@ Feature: Protect every screen with security headers and a strict content policy
     Then the response tells the browser to send no referrer
 
   @audience:user @usecase:security-headers @category:happy @severity:high @adr:0044 @owasp:HTTP_Strict_Transport_Security
-  Scenario: Transport is pinned to HTTPS and MIME sniffing is refused
+  Scenario: Transport is pinned to HTTPS at preload strength and MIME sniffing is refused
     Given the security policy is built for a production response
-    Then strict transport security is sent
+    Then strict transport security is sent at preload strength
     And content type sniffing is refused
 
   @audience:user @usecase:security-headers @category:happy @severity:high @adr:0023 @owasp:Content_Security_Policy
