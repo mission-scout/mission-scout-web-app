@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**82** scenario(s) total.
+**86** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -45,6 +45,10 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | org-profile | Build the organization profile from a website and files | Each proposed fact points to its source and a confidence level | member | build-org-profile | happy | compliance | high | covered |
 | org-profile | Build the organization profile from a website and files | No fact is saved as confirmed without the member's review | member | build-org-profile | negative | security | high | covered |
 | org-profile | Build the organization profile from a website and files | The agent recommends facts to add, grouped by the readiness areas | member | build-org-profile | happy | functional | medium | covered |
+| org-profile | Review and confirm proposed facts | A fact can be reviewed only once | member | review-org-facts | negative | security | critical | covered |
+| org-profile | Review and confirm proposed facts | A member confirms a proposed draft fact | member | review-org-facts | happy | functional | high | covered |
+| org-profile | Review and confirm proposed facts | A member of another organization cannot review the fact | member | review-org-facts | permission | security | critical | covered |
+| org-profile | Review and confirm proposed facts | A member rejects a proposed draft fact | member | review-org-facts | happy | functional | high | covered |
 | security | Refuse automated traffic on the mutation endpoints | A bot is still refused even when the verdict is also marked bypassed | anonymous | bot-protection | negative | security | high | covered |
 | security | Refuse automated traffic on the mutation endpoints | A detected bot is refused at the mutation endpoint | anonymous | bot-protection | permission | security | high | covered |
 | security | Refuse automated traffic on the mutation endpoints | A human beginning sign-in is allowed through | anonymous | bot-protection | happy | security | high | covered |

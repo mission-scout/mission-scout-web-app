@@ -1,25 +1,25 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 82,
+  "total": 86,
   "byDomain": {
     "auth": 27,
     "health": 3,
-    "org-profile": 9,
+    "org-profile": 13,
     "security": 19,
     "tenancy": 24
   },
   "bySeverity": {
-    "critical": 22,
-    "high": 40,
+    "critical": 24,
+    "high": 42,
     "medium": 16,
     "low": 4
   },
   "byCategory": {
     "adverse": 7,
     "boundary": 17,
-    "negative": 15,
-    "happy": 24,
-    "permission": 5,
+    "negative": 16,
+    "happy": 26,
+    "permission": 6,
     "timeout": 3,
     "error": 4,
     "empty-overflow": 2,
@@ -570,6 +570,62 @@
       "category": "happy",
       "quality": "functional",
       "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Review and confirm proposed facts",
+      "featureFile": "features/org-profile/review-facts.feature",
+      "scenario": "A fact can be reviewed only once",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "review-org-facts",
+      "category": "negative",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Review and confirm proposed facts",
+      "featureFile": "features/org-profile/review-facts.feature",
+      "scenario": "A member confirms a proposed draft fact",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "review-org-facts",
+      "category": "happy",
+      "quality": "functional",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Review and confirm proposed facts",
+      "featureFile": "features/org-profile/review-facts.feature",
+      "scenario": "A member of another organization cannot review the fact",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "review-org-facts",
+      "category": "permission",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Review and confirm proposed facts",
+      "featureFile": "features/org-profile/review-facts.feature",
+      "scenario": "A member rejects a proposed draft fact",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "review-org-facts",
+      "category": "happy",
+      "quality": "functional",
+      "severity": "high",
       "status": "covered"
     },
     {

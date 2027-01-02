@@ -4,6 +4,13 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { CompanyProfileCard } from "@/components/company-profile-card";
 
+// The card navigates to the review screen on a successful build; stub the app router so
+// useRouter() resolves in jsdom and the navigation target can be asserted.
+const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock }),
+}));
+
 // Component-level coverage of the Company build card (UC78; repo ADR-0039), the client
 // island of the Company screen cloned from Figma frame 176:61. This is the lowest layer
 // that proves the card's accessibility wiring and its interaction behavior: the rendered
@@ -24,6 +31,7 @@ const originalFetch = globalThis.fetch;
 
 beforeEach(() => {
   globalThis.fetch = fetchReturning({ ok: true });
+  pushMock.mockClear();
 });
 
 afterEach(() => {
@@ -84,6 +92,10 @@ describe("CompanyProfileCard", () => {
     const call = (fetchMock as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
     expect(call[0]).toBe("/org/org-42/company/build");
     expect((call[1] as RequestInit).method).toBe("POST");
+    // On success the member is taken to the review screen.
+    await waitFor(() =>
+      expect(pushMock).toHaveBeenCalledWith("/org/org-42/company/review"),
+    );
   });
 
   it("renders a friendly, non-leaking message when the build is refused", async () => {

@@ -1,10 +1,12 @@
 import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "node:assert/strict";
-import { ok, isOk, isErr, type Result } from "@/domain/result";
+import { ok, err, isOk, isErr, type Result } from "@/domain/result";
 import { OrganizationProfileService } from "@/application/organization-profile/service";
 import type {
   ProfileFactsGateway,
   ProfileFactsGatewayError,
+  ReviewFactError,
+  ReviewedFactStatus,
   StoredFact,
 } from "@/application/organization-profile/gateway";
 import type {
@@ -50,6 +52,19 @@ class InMemoryFactsGateway implements ProfileFactsGateway {
     orgId: string,
   ): Promise<Result<readonly StoredFact[], ProfileFactsGatewayError>> {
     return ok(this.stored.filter((f) => f.orgId === orgId));
+  }
+  async reviewFact(
+    orgId: string,
+    factId: string,
+    status: ReviewedFactStatus,
+  ): Promise<Result<StoredFact, ReviewFactError>> {
+    const i = this.stored.findIndex(
+      (f) => f.id === factId && f.orgId === orgId && f.status === "draft",
+    );
+    if (i === -1) return err("not-reviewable");
+    const reviewed: StoredFact = { ...this.stored[i], status };
+    this.stored[i] = reviewed;
+    return ok(reviewed);
   }
 }
 
@@ -150,6 +165,72 @@ Then("a missing fact names the kind of funding it helps win", () => {
   const withGap = outcome.value.gaps.areas.find((a) => a.missingFacets.length > 0);
   assert.ok(withGap, "expected at least one area with a missing facet");
   assert.ok(withGap.fundingItUnlocks.length > 0, "expected funding guidance");
+});
+
+// ── Review and confirm proposed facts (UC79) ───────────────────────────────────
+let reviewFactId: string;
+let reviewResult: Result<StoredFact, ReviewFactError> | undefined;
+
+Given("a member with a proposed draft fact awaiting review", async () => {
+  gateway = new InMemoryFactsGateway();
+  extractor = new FakeExtractor();
+  service = new OrganizationProfileService(gateway, extractor);
+  const stored = await gateway.proposeFacts(ORG, [
+    {
+      facetKey: "mission_statement",
+      value: "To teach youth through the arts.",
+      source: "https://riverbendarts.org/about",
+      confidence: "high",
+    },
+  ]);
+  assert.ok(isOk(stored) && stored.value[0], "expected a stored draft");
+  reviewFactId = stored.value[0].id;
+  reviewResult = undefined;
+});
+
+When("the member confirms the fact", async () => {
+  reviewResult = await service.reviewFact(ORG, reviewFactId, "confirm");
+});
+
+When("the member rejects the fact", async () => {
+  reviewResult = await service.reviewFact(ORG, reviewFactId, "reject");
+});
+
+When("the member reviews the fact again", async () => {
+  reviewResult = await service.reviewFact(ORG, reviewFactId, "reject");
+});
+
+When("a member of another organization tries to confirm the fact", async () => {
+  reviewResult = await service.reviewFact("org-2", reviewFactId, "confirm");
+});
+
+function reviewedStatusInStore(): string | undefined {
+  return gateway.stored.find((f) => f.id === reviewFactId)?.status;
+}
+
+Then("the fact is confirmed", () => {
+  assert.ok(reviewResult && isOk(reviewResult), "expected the review to succeed");
+  assert.equal(reviewResult.value.status, "confirmed");
+  assert.equal(reviewedStatusInStore(), "confirmed");
+});
+
+Then("the fact is rejected", () => {
+  assert.ok(reviewResult && isOk(reviewResult), "expected the review to succeed");
+  assert.equal(reviewResult.value.status, "rejected");
+  assert.equal(reviewedStatusInStore(), "rejected");
+});
+
+Then("the review is refused because the fact is not reviewable", () => {
+  assert.ok(reviewResult && isErr(reviewResult), "expected the review to be refused");
+  assert.equal(reviewResult.error, "not-reviewable");
+});
+
+Then("the fact stays confirmed", () => {
+  assert.equal(reviewedStatusInStore(), "confirmed");
+});
+
+Then("the fact is still a draft", () => {
+  assert.equal(reviewedStatusInStore(), "draft");
 });
 
 Then("the build is refused by the source gate", () => {
