@@ -1,28 +1,29 @@
 {
   "note": "Generated from the .feature files by scripts/gen-bdd-index.mjs. Do not edit by hand.",
-  "total": 72,
+  "total": 81,
   "byDomain": {
     "auth": 27,
     "health": 3,
+    "org-profile": 9,
     "security": 18,
     "tenancy": 24
   },
   "bySeverity": {
-    "critical": 20,
-    "high": 37,
-    "medium": 11,
+    "critical": 22,
+    "high": 40,
+    "medium": 15,
     "low": 4
   },
   "byCategory": {
-    "adverse": 5,
-    "boundary": 15,
-    "negative": 14,
-    "happy": 21,
+    "adverse": 7,
+    "boundary": 16,
+    "negative": 15,
+    "happy": 24,
     "permission": 5,
     "timeout": 3,
-    "error": 3,
+    "error": 4,
     "empty-overflow": 2,
-    "edge": 4
+    "edge": 5
   },
   "scenarios": [
     {
@@ -443,6 +444,132 @@
       "category": "empty-overflow",
       "quality": "reliability",
       "severity": "low",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "A login-gated or banned URL is refused by the source gate",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "adverse",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "A missing fact is explained by the funding it helps unlock",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "edge",
+      "quality": "functional",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "A private or internal URL is refused by the source gate",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "adverse",
+      "quality": "security",
+      "severity": "critical",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "A very large but valid document is handled without blocking",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "boundary",
+      "quality": "performance",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "A website and files yield proposed facts mapped to the profile template",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "happy",
+      "quality": "functional",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "An unreadable or unsupported file is rejected",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "error",
+      "quality": "functional",
+      "severity": "medium",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "Each proposed fact points to its source and a confidence level",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "happy",
+      "quality": "compliance",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "No fact is saved as confirmed without the member's review",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "negative",
+      "quality": "security",
+      "severity": "high",
+      "status": "covered"
+    },
+    {
+      "domain": "org-profile",
+      "feature": "Build the organization profile from a website and files",
+      "featureFile": "features/org-profile/build-profile.feature",
+      "scenario": "The agent recommends facts to add, grouped by the readiness areas",
+      "audiences": [
+        "member"
+      ],
+      "usecase": "build-org-profile",
+      "category": "happy",
+      "quality": "functional",
+      "severity": "medium",
       "status": "covered"
     },
     {

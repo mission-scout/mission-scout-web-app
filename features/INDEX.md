@@ -2,7 +2,7 @@
 
 Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit by hand; run `npm run bdd:index`.
 
-**72** scenario(s) total.
+**81** scenario(s) total.
 
 | Domain | Feature | Scenario | Audiences | Use case | Category | Quality | Severity | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,15 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | health | System health summary | A dependency that is down reports degraded | internal | health-summary | error | reliability | high | covered |
 | health | System health summary | All dependencies up reports ok | internal | health-summary | happy | reliability | high | covered |
 | health | System health summary | No dependency checks reports ok | internal | health-summary | empty-overflow | reliability | low | covered |
+| org-profile | Build the organization profile from a website and files | A login-gated or banned URL is refused by the source gate | member | build-org-profile | adverse | security | critical | covered |
+| org-profile | Build the organization profile from a website and files | A missing fact is explained by the funding it helps unlock | member | build-org-profile | edge | functional | medium | covered |
+| org-profile | Build the organization profile from a website and files | A private or internal URL is refused by the source gate | member | build-org-profile | adverse | security | critical | covered |
+| org-profile | Build the organization profile from a website and files | A very large but valid document is handled without blocking | member | build-org-profile | boundary | performance | medium | covered |
+| org-profile | Build the organization profile from a website and files | A website and files yield proposed facts mapped to the profile template | member | build-org-profile | happy | functional | high | covered |
+| org-profile | Build the organization profile from a website and files | An unreadable or unsupported file is rejected | member | build-org-profile | error | functional | medium | covered |
+| org-profile | Build the organization profile from a website and files | Each proposed fact points to its source and a confidence level | member | build-org-profile | happy | compliance | high | covered |
+| org-profile | Build the organization profile from a website and files | No fact is saved as confirmed without the member's review | member | build-org-profile | negative | security | high | covered |
+| org-profile | Build the organization profile from a website and files | The agent recommends facts to add, grouped by the readiness areas | member | build-org-profile | happy | functional | medium | covered |
 | security | Refuse automated traffic on the mutation endpoints | A bot is still refused even when the verdict is also marked bypassed | anonymous | bot-protection | negative | security | high | covered |
 | security | Refuse automated traffic on the mutation endpoints | A detected bot is refused at the mutation endpoint | anonymous | bot-protection | permission | security | high | covered |
 | security | Refuse automated traffic on the mutation endpoints | A human beginning sign-in is allowed through | anonymous | bot-protection | happy | security | high | covered |
