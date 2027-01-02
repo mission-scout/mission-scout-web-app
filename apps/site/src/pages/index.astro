@@ -360,6 +360,11 @@ const graph = [
           <h2 class="m-h2" id="m-built-title">Built for small nonprofits</h2>
           <p class="m-lede">Our org is on a mission to elevate nonprofit missions everywhere. Self-reliance is the key to success for nonprofits. We’ll provide our tool open source and have low monthly pricing so that more nonprofits can benefit from automated lead discovery.</p>
         </div>
+        <ul class="m-portraits" role="list" aria-label="People served by small nonprofits">
+          {portraits.map((src) => (
+            <li><img src={src} alt="" width="100" height="100" loading="lazy" /></li>
+          ))}
+        </ul>
       </section>
 
       <!-- Operating and fundraising -->
@@ -546,7 +551,10 @@ const graph = [
   .m-legend-card h3 { margin: 0; font-family: var(--font-heading); font-weight: 700; color: var(--color-ink); font-size: 0.85rem; line-height: 1.1rem; }
   .m-legend-card p { margin: 0; font-family: var(--font-body); font-weight: 400; color: #404750; font-size: 0.7rem; line-height: 1rem; }
 
-  .m-built { padding: 2.1rem 1.2rem; background: var(--color-surface-alt); }
+  .m-built { padding: 2.1rem 1.2rem; background: var(--color-surface-alt); display: flex; flex-direction: column; gap: 1.5rem; }
+  .m-portraits { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; justify-content: center; }
+  .m-portraits li { margin: 0; }
+  .m-portraits img { width: 3.6rem; height: 3.6rem; display: block; }
   .m-operate { display: flex; flex-direction: column; gap: 1.1rem; padding: 2.2rem 1.2rem; background: #fff; }
 
   .m-how { display: flex; flex-direction: column; gap: 1.3rem; padding: 2.2rem 1.2rem; background: var(--color-surface-alt); }
@@ -573,6 +581,12 @@ const graph = [
 
   /* ========================= DESKTOP (>= 992px) ========================= */
   @media (min-width: 992px) {
+    /* Scale the whole 1440 desktop design proportionally: 1rem tracks the
+       viewport (20px at the 1440 frame, 1440/72), capped at the 125% base at
+       and above 1440px. Because every desktop dimension is rem-based, this
+       shrinks the entire layout uniformly below 1440 so the alternating
+       feature sections never compress. Home page only (scoped style). */
+    :root { font-size: min(125%, calc(100vw / 72)); }
     .home-lg { display: block; }
     .home-sm { display: none; }
 
