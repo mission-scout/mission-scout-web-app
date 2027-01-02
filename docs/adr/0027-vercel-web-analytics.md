@@ -55,6 +55,15 @@ does not turn it on.
   it is basic traffic analytics, not product analytics (no funnels/events beyond page views
   unless we later adopt `track()`, which would be its own decision). It depends on staying on
   Vercel.
+- Environment gate (decided after the first CI run): `<Analytics />` renders **only when
+  `process.env.VERCEL_ENV === "production"`**. The `/_vercel/insights/*` endpoints exist only on
+  a Vercel deployment, so off Vercel — local `next dev` and the CI end-to-end run, which serves
+  the production build over plain HTTP — the script 404s as `text/plain` and the browser logs a
+  "refused to execute … MIME type" violation. The `security-headers` e2e (which asserts zero CSP
+  violations on `/` and `/sign-in`) correctly caught this on Chromium and WebKit. Gating on the
+  runtime `VERCEL_ENV` keeps dev and CI console-clean while enabling analytics on the live
+  production site; it can be widened to preview later by relaxing the condition to
+  `process.env.VERCEL` if preview analytics is wanted.
 - Runtime note to verify after deploy (`not-assessed` until then): confirm on the live page
   that `/_vercel/insights/script.js` loads with no CSP violation in the console — i.e. that
   Next stamped the nonce onto the injected `<script>`. If a future change made the root layout
