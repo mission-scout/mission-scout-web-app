@@ -1,5 +1,5 @@
 // Proof that organization-profile facts are isolated by the DATABASE, not by
-// application code (repo ADR-0035; use case UC78). Runs the real migrations against a
+// application code (repo ADR-0037; use case UC78). Runs the real migrations against a
 // throwaway Postgres and acts as different users by setting the request JWT claim and
 // the role per transaction, exactly as Supabase evaluates RLS. The headline is tenant
 // isolation: a member of org A can read and propose facts for org A, and an outsider
