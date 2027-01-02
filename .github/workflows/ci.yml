@@ -267,6 +267,12 @@ jobs:
       - marketing-a11y
     if: always()
     runs-on: ubuntu-latest
+    # This aggregate job does not check out the repo, so apps/web-app does not exist
+    # in its workspace; override the workflow-level working-directory back to the
+    # workspace root so the gate-result script runs (repo ADR-0033).
+    defaults:
+      run:
+        working-directory: .
     steps:
       - name: Verify every gate passed
         run: |
