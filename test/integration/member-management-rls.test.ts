@@ -119,7 +119,7 @@ describe("redeem_invitation (token is the authority; single-use; idempotent)", (
     const result = await actingAs({ userId: JOINER, role: "authenticated" }, async (c) => {
       // Seed a pending invite as the privileged role (outside the rolled-back txn it
       // would persist, so seed inside and redeem in the same txn).
-      await c.query("set local role postgres");
+      await c.query("reset role");
       await c.query(
         `insert into invitations (org_id, email, role, status, token_hash)
          values ($1,'invitee@example.org','member','pending','tok-valid')`,
@@ -129,7 +129,7 @@ describe("redeem_invitation (token is the authority; single-use; idempotent)", (
       const joinedOrg = (
         await c.query("select redeem_invitation('tok-valid') as org")
       ).rows[0].org;
-      await c.query("set local role postgres");
+      await c.query("reset role");
       const membership = (
         await c.query("select role from memberships where org_id=$1 and user_id=$2", [org, JOINER])
       ).rows;
@@ -146,7 +146,7 @@ describe("redeem_invitation (token is the authority; single-use; idempotent)", (
   it("a used token cannot be redeemed twice (single-use)", async () => {
     await expect(
       actingAs({ userId: JOINER, role: "authenticated" }, async (c) => {
-        await c.query("set local role postgres");
+        await c.query("reset role");
         await c.query(
           `insert into invitations (org_id, email, role, status, token_hash)
            values ($1,'once@example.org','member','accepted','tok-used')`,
@@ -161,7 +161,7 @@ describe("redeem_invitation (token is the authority; single-use; idempotent)", (
   it("an expired token is rejected", async () => {
     await expect(
       actingAs({ userId: JOINER, role: "authenticated" }, async (c) => {
-        await c.query("set local role postgres");
+        await c.query("reset role");
         await c.query(
           `insert into invitations (org_id, email, role, status, token_hash, expires_at)
            values ($1,'old@example.org','member','pending','tok-expired', now() - interval '1 day')`,
@@ -185,7 +185,7 @@ describe("redeem_invitation (token is the authority; single-use; idempotent)", (
 describe("invitations row-level security (invited emails are PII)", () => {
   it("an admin sees the organization's pending invitations", async () => {
     const n = await actingAs({ userId: ADMIN_A, role: "authenticated" }, async (c) => {
-      await c.query("set local role postgres");
+      await c.query("reset role");
       await c.query(
         `insert into invitations (org_id, email, role, status, token_hash)
          values ($1,'p@example.org','member','pending','tok-rls')`,
@@ -199,7 +199,7 @@ describe("invitations row-level security (invited emails are PII)", () => {
 
   it("a plain member cannot see the organization's invitations", async () => {
     const rows = await actingAs({ userId: MEMBER_M, role: "authenticated" }, async (c) => {
-      await c.query("set local role postgres");
+      await c.query("reset role");
       await c.query(
         `insert into invitations (org_id, email, role, status, token_hash)
          values ($1,'secret@example.org','member','pending','tok-hidden')`,
@@ -223,7 +223,7 @@ describe("the last-admin invariant (sequential)", () => {
   it("the final admin cannot be demoted (would orphan the organization)", async () => {
     await expect(
       actingAs({ userId: ADMIN_A, role: "authenticated" }, async (c) => {
-        await c.query("set local role postgres");
+        await c.query("reset role");
         // Leave exactly one admin by demoting B first.
         await c.query("update memberships set role='member' where org_id=$1 and user_id=$2", [org, ADMIN_B]);
         await c.query("set local role authenticated");
@@ -235,7 +235,7 @@ describe("the last-admin invariant (sequential)", () => {
   it("the final admin cannot be removed", async () => {
     await expect(
       actingAs({ userId: ADMIN_A, role: "authenticated" }, async (c) => {
-        await c.query("set local role postgres");
+        await c.query("reset role");
         await c.query("update memberships set role='member' where org_id=$1 and user_id=$2", [org, ADMIN_B]);
         await c.query("set local role authenticated");
         return c.query("delete from memberships where org_id=$1 and user_id=$2", [org, ADMIN_A]);
@@ -332,7 +332,7 @@ describe("retention: purge_expired_invitations (F3)", () => {
 describe("sole-admin escape hatch: deleting the organization (F-A)", () => {
   it("the sole admin can delete their organization (the trigger does not block teardown)", async () => {
     const rowCount = await actingAs({ userId: ADMIN_A, role: "authenticated" }, async (c) => {
-      await c.query("set local role postgres");
+      await c.query("reset role");
       const solo = (
         await c.query("insert into organizations (name) values ('Solo') returning id")
       ).rows[0].id;
@@ -349,7 +349,7 @@ describe("sole-admin escape hatch: deleting the organization (F-A)", () => {
 describe("revoke_invitation (idempotent; uniform error)", () => {
   it("is idempotent for an already-decided invite (F-C)", async () => {
     const result = await actingAs({ userId: ADMIN_A, role: "authenticated" }, async (c) => {
-      await c.query("set local role postgres");
+      await c.query("reset role");
       const id = (
         await c.query(
           `insert into invitations (org_id, email, role, status, token_hash)
@@ -369,7 +369,7 @@ describe("revoke_invitation (idempotent; uniform error)", () => {
   it("a non-admin gets the same not-authorized error whether or not the id exists (F-D)", async () => {
     await expect(
       actingAs({ userId: MEMBER_M, role: "authenticated" }, async (c) => {
-        await c.query("set local role postgres");
+        await c.query("reset role");
         const id = (
           await c.query(
             `insert into invitations (org_id, email, role, status, token_hash)
