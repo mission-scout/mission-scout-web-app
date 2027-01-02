@@ -1,0 +1,25 @@
+{
+  "name": "@mission-scout/site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mission Scout public marketing site (Astro). The Next.js app (repo root) is the platform. See docs/adr/0028.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@fontsource-variable/hanken-grotesk": "^5.1.0",
+    "@fontsource-variable/lexend": "^5.1.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^5.6.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.7.0"
+  }
+}
