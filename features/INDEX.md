@@ -43,7 +43,7 @@ Generated from the `.feature` files by `scripts/gen-bdd-index.mjs`. Do not edit 
 | security | Protect every screen with security headers and a strict content policy | Every screen carries a strict nonce-based content security policy | user | security-headers | happy | security | critical | covered |
 | security | Protect every screen with security headers and a strict content policy | Framing the app is denied on every screen | user | security-headers | boundary | security | high | covered |
 | security | Protect every screen with security headers and a strict content policy | No referrer is leaked to an outside site | user | security-headers | boundary | security | medium | covered |
-| security | Protect every screen with security headers and a strict content policy | Transport is pinned to HTTPS and MIME sniffing is refused | user | security-headers | happy | security | high | covered |
+| security | Protect every screen with security headers and a strict content policy | Transport is pinned to HTTPS at preload strength and MIME sniffing is refused | user | security-headers | happy | security | high | covered |
 | security | Block known-bad bots by user agent at the edge | A known-bad scraper is blocked at the edge | anonymous | ua-blocklist | happy | security | high | covered |
 | security | Block known-bad bots by user agent at the edge | A real browser is allowed through | user | ua-blocklist | negative | security | critical | covered |
 | security | Block known-bad bots by user agent at the edge | A request with no user agent is not blocked | anonymous | ua-blocklist | edge | security | medium | covered |
