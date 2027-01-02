@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Hanken_Grotesk, Lexend } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 // Headings: Hanken Grotesk (used at weight 700). Body: Lexend (weight 400).
@@ -36,7 +37,14 @@ export default function RootLayout({
       lang="en"
       className={`${hankenGrotesk.variable} ${lexend.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        {/* Vercel Web Analytics (repo ADR-0027). Renders a same-origin
+            /_vercel/insights script via next/script, which Next stamps with the
+            per-request CSP nonce, so the strict-dynamic policy allows it with no
+            change to script-src or connect-src (both stay 'self'). */}
+        <Analytics />
+      </body>
     </html>
   );
 }
